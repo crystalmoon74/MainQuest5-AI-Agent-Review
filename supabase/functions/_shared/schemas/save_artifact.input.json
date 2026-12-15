@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "save_artifact.input.json",
+  "title": "save_artifact 입력(해석된 값)",
+  "description": "PRD §6.2 {project_id, stage, payload}. plan args는 {stage}뿐이다. project_id는 LLM이 아니라 run에서 루프가 채운다(인젝션으로 다른 작업에 쓰기 방지). stage가 run 단계와 다르면 stage_mismatch. 같은 kind의 validate_schema가 이 payload로 통과한 뒤에만 실행. 서비스 전용 RPC agent_save_artifact로 새 version insert.",
+  "x-gemini": {
+    "response_schema": "n/a",
+    "note": "LLM 출력이 아니다(서버 함수 입출력). 변환 필요 없음"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "project_id",
+    "stage",
+    "payload"
+  ],
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "analysis",
+        "assessment",
+        "prd"
+      ],
+      "description": "artifacts.stage 값. run stage 대응: analyze→analysis, assess→assessment, prd→prd"
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mask_pii.input.json",
+  "title": "mask_pii 입력(해석된 값)",
+  "description": "PRD §6.2 {text}. plan의 args{target, doc_id?}를 루프가 state에서 실제 텍스트로 바꿔 필드마다 1회씩 호출한다. 문서 1개 최대 100,000자, 업무 입력 problem 20,000자.",
+  "x-gemini": {
+    "response_schema": "n/a",
+    "note": "LLM 출력이 아니다(서버 함수 입출력). 변환 필요 없음"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "text"
+  ],
+  "properties": {
+    "text": {
+      "type": "string",
+      "maxLength": 100000
+    }
+  }
+}

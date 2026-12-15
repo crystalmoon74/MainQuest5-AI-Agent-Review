@@ -1,0 +1,230 @@
+{
+ "run_at": "2026-12-14T09:33:51.888Z",
+ "env": "cloud + local web, headless Edge 1440x1000",
+ "results": {
+  "AC16-01 로그인 화면": {
+   "ok": true,
+   "detail": {
+    "count": 1,
+    "hidden": false,
+    "display": "block",
+    "notice": "free",
+    "text": "⚠ 무료 티어 사용 중 — 기밀·개인정보 입력 금지",
+    "role": "region",
+    "label": "무료 티어 경고",
+    "firstChildOfBody": true,
+    "insideApp": false,
+    "top": 0,
+    "h": 39,
+    "closeBtn": false,
+    "hash": "#/login"
+   }
+  },
+  "AC16-02 가입 화면": {
+   "ok": true,
+   "detail": {
+    "count": 1,
+    "hidden": false,
+    "display": "block",
+    "notice": "free",
+    "text": "⚠ 무료 티어 사용 중 — 기밀·개인정보 입력 금지",
+    "role": "region",
+    "label": "무료 티어 경고",
+    "firstChildOfBody": true,
+    "insideApp": false,
+    "top": 0,
+    "h": 39,
+    "closeBtn": false,
+    "hash": "#/signup"
+   }
+  },
+  "AC16-03 비밀번호 재설정 화면": {
+   "ok": true,
+   "detail": {
+    "count": 1,
+    "hidden": false,
+    "display": "block",
+    "notice": "free",
+    "text": "⚠ 무료 티어 사용 중 — 기밀·개인정보 입력 금지",
+    "role": "region",
+    "label": "무료 티어 경고",
+    "firstChildOfBody": true,
+    "insideApp": false,
+    "top": 0,
+    "h": 39,
+    "closeBtn": false,
+    "hash": "#/reset"
+   }
+  },
+  "AC16-04 일반 사용자 작업 목록": {
+   "ok": true,
+   "detail": {
+    "count": 1,
+    "hidden": false,
+    "display": "block",
+    "notice": "free",
+    "text": "⚠ 무료 티어 사용 중 — 기밀·개인정보 입력 금지",
+    "role": "region",
+    "label": "무료 티어 경고",
+    "firstChildOfBody": true,
+    "insideApp": false,
+    "top": 0,
+    "h": 39,
+    "closeBtn": false,
+    "hash": "#/projects"
+   }
+  },
+  "AC16-05 일반 사용자 작업 화면(STEP 1)": {
+   "ok": true,
+   "detail": {
+    "count": 1,
+    "hidden": false,
+    "display": "block",
+    "notice": "free",
+    "text": "⚠ 무료 티어 사용 중 — 기밀·개인정보 입력 금지",
+    "role": "region",
+    "label": "무료 티어 경고",
+    "firstChildOfBody": true,
+    "insideApp": false,
+    "top": 0,
+    "h": 39,
+    "closeBtn": false,
+    "hash": "#/p/b030a252-3bb7-4752-8db4-22de2dfa6c75/step/1"
+   }
+  },
+  "REG-M2-01 작업 화면 STEP 1 사이드바 5개·입력칸": {
+   "ok": true,
+   "detail": {
+    "sidebar": [
+     "✓ STEP 1 업무 입력 , 완료",
+     "↻ STEP 2 업무 분석 , 재실행 필요",
+     "🔒 STEP 3 적합성 판정 , 잠김 — 승인 ① (STEP 2 분석 결과 승인) 후 열립니다.",
+     "🔒 STEP 4 PRD 생성 , 잠김 — 승인 ② (STEP 3 판정 결과 승인) 후 열립니다.",
+     "🔒 STEP 5 결과·내보내기 , 잠김 — 승인 ③ (STEP 4 PRD 확정) 후 열립니다."
+    ],
+    "inputs": 3
+   }
+  },
+  "REG-M1-01 일반 사용자 로그인·작업 목록": {
+   "ok": true,
+   "detail": {
+    "countText": "전체 17건"
+   }
+  },
+  "AC13-UI-01 일반 사용자 #/admin/llm -> 목록 이동 + \"관리자만 볼 수 있습니다\", 관리자 링크 없음, 관리자 RPC·llm-proxy 요청 0건": {
+   "ok": true,
+   "detail": {
+    "hash": "#/projects",
+    "msg": true,
+    "adminLink": false,
+    "adminRpcRequests": 0,
+    "proxyRequests": 0
+   }
+  },
+  "AC13-UI-02 일반 사용자 #/admin -> #/projects": {
+   "ok": true,
+   "detail": {
+    "hash": "#/projects"
+   }
+  },
+  "AC16-06 관리자의 작업 목록": {
+   "ok": true,
+   "detail": {
+    "count": 1,
+    "hidden": false,
+    "display": "block",
+    "notice": "free",
+    "text": "⚠ 무료 티어 사용 중 — 기밀·개인정보 입력 금지",
+    "role": "region",
+    "label": "무료 티어 경고",
+    "firstChildOfBody": true,
+    "insideApp": false,
+    "top": 0,
+    "h": 39,
+    "closeBtn": false,
+    "hash": "#/projects"
+   }
+  },
+  "AC16-07 관리자 화면 #/admin/llm": {
+   "ok": true,
+   "detail": {
+    "count": 1,
+    "hidden": false,
+    "display": "block",
+    "notice": "free",
+    "text": "⚠ 무료 티어 사용 중 — 기밀·개인정보 입력 금지",
+    "role": "region",
+    "label": "무료 티어 경고",
+    "firstChildOfBody": true,
+    "insideApp": false,
+    "top": 0,
+    "h": 39,
+    "closeBtn": false,
+    "hash": "#/admin/llm"
+   }
+  },
+  "AC16-08 승인 대기 화면": {
+   "ok": true,
+   "detail": {
+    "count": 1,
+    "hidden": false,
+    "display": "block",
+    "notice": "free",
+    "text": "⚠ 무료 티어 사용 중 — 기밀·개인정보 입력 금지",
+    "role": "region",
+    "label": "무료 티어 경고",
+    "firstChildOfBody": true,
+    "insideApp": false,
+    "top": 0,
+    "h": 39,
+    "closeBtn": false,
+    "hash": "#/pending"
+   }
+  },
+  "AC13-UI-03 pending #/admin/llm -> #/pending": {
+   "ok": true,
+   "detail": {
+    "hash": "#/pending"
+   }
+  },
+  "AC16-09 get_llm_notice 조회 실패(요청 차단) -> 배너 표시(fail-safe)": {
+   "ok": true,
+   "detail": {
+    "count": 1,
+    "hidden": false,
+    "display": "block",
+    "notice": "error",
+    "text": "⚠ 무료 티어 사용 중 — 기밀·개인정보 입력 금지",
+    "role": "region",
+    "label": "무료 티어 경고",
+    "firstChildOfBody": true,
+    "insideApp": false,
+    "top": 0,
+    "h": 39,
+    "closeBtn": false,
+    "hash": "#/login"
+   }
+  },
+  "REG-M1-02 active 계정 #/pending -> #/projects": {
+   "ok": true,
+   "detail": {
+    "hash": "#/projects"
+   }
+  },
+  "REG-M1-03 로그아웃 -> #/login": {
+   "ok": true,
+   "detail": {
+    "hash": "#/login"
+   }
+  },
+  "NET-01 이번 실행 응답 본문에 key_secret_id·key_hint·AIza 없음": {
+   "ok": true,
+   "detail": {
+    "bodies": 33
+   }
+  }
+ },
+ "console": [
+  "error: [api:getLlmNotice] Object"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "cancel_visible": [
+  false,
+  false
+ ],
+ "panel_head": "실행 로그\n접기\n승인 대기\n시작 23:23:47\n\n모델 gemini · gemini-3.5-flash-lite\n\n반복 2회 · 토큰 4,414→1,255\n\n23:23:47\n도구 호출\nmask_pii\n0→0 tok\n\n입력 개인정보 마스킹(자동, LLM 전송 전)\n\n상세\n23:23:48\n관찰\nmask_pii\n1 ms\n0→0 tok\n\n입력 마스킹 완료: 탐지 0",
+ "log_rows_after_reload": "도구 호출,관찰,계획,도구 호출,관찰,계획,도구 호출,관찰,도구 호출,관찰",
+ "dom_has_key": false,
+ "storage": "1,0"
+}

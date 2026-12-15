@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <!--
+      CSP: 스크립트는 자기 출처 + 버전 고정 CDN(SRI 포함)만, 연결은 Supabase 클라우드만 허용.
+      script-src 의 CDN 은 supabase-js 2.120.0 경로까지 고정한다(SEC-F-04 일부, M3a). 버전을 바꾸면 이 경로도 함께 바꾼다.
+      Edge Function(https://<ref>.supabase.co/functions/v1/...)은 connect-src https://*.supabase.co 에 포함된다.
+      인라인 스크립트·인라인 style 속성을 쓰지 않는다.
+      Markdown(marked·DOMPurify)·문서 추출(pdf.js·mammoth) 라이브러리는 CDN 이 아니라 자기 출처의 버전 고정 사본
+      web/vendor/<이름>-<버전>/ 에서 동적 import 한다(SEC-F-04: script-src 'self' 로 충분, sha384 는 web/vendor/README.md).
+      worker-src 'self': pdf.js 워커(web/vendor/pdfjs-*/pdf.worker.min.mjs)만 쓴다. blob:·data: 워커는 허용하지 않는다(M3b-2 T24).
+      로컬 Supabase(127.0.0.1:54321)를 쓰려면 connect-src 에 해당 주소를 추가해야 한다.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+    />
+    <title>AI Agent 전환 검토</title>
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/app.css" />
+
+    <!--
+      supabase-js UMD 빌드 (전역 window.supabase). 버전 고정 + SRI.
+      integrity 는 2026-12-14 에 jsdelivr·unpkg 두 곳에서 내려받아 sha384 로 계산해 일치를 확인한 값이다.
+      버전을 바꾸면 반드시 다시 계산한다:
+        node -e "fetch(process.argv[1]).then(r=>r.arrayBuffer()).then(b=>console.log('sha384-'+require('crypto').createHash('sha384').update(Buffer.from(b)).digest('base64')))" <URL>
+    -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+      integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <!--
+      클릭재킹 방어(SEC-F-03): #app 은 hidden 으로 시작한다(CSS 를 못 불러와도 브라우저 기본값으로 숨김).
+      main.js 가 최상위 창일 때만 보이게 하고, 프레임 안이면 #frame-guard 에 "새 창에서 열기" 안내만 보인다.
+    -->
+    <div id="app" hidden>
+      <p class="loading">불러오는 중…</p>
+    </div>
+    <div id="frame-guard" class="auth-wrap" hidden></div>
+    <noscript>
+      <p class="loading">이 서비스를 사용하려면 브라우저에서 JavaScript 를 켜 주세요.</p>
+    </noscript>
+  </body>
+</html>

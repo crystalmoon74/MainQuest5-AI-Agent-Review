@@ -1,0 +1,147 @@
+{
+  "$id": "grading_rules.json",
+  "x-kind": "data",
+  "title": "판정 규칙 데이터 (규칙 엔진 rules/grading.ts 입력)",
+  "description": "JSON Schema가 아니라 규칙 데이터다(x-kind: data). 기준·Hard-stop·판정 이름은 기존 사이트 RUBRIC을 그대로 옮겼고(source.legacy), 등급 계산식(formula)은 PRD §6.2 '등급은 코드'에 맞춰 M3b-2 T19에서 새로 정했다(C29, 사용자 확인 대상). LLM은 단위별 점수·근거·Hard-stop 표시(hint)만 내고, 단위 등급·대표 등급·hard_stop·신뢰도는 이 파일과 코드가 계산한다.",
+  "rules_version": "grading.v1",
+  "source": {
+    "legacy": "reference/legacy/config.js RUBRIC(criteria, hard_stop, hard_stop_keywords, hard_stop_exempt_keywords, task_verdicts, grades, prd_grades) — 문구 그대로",
+    "legacy_corrections": "reference/legacy/agent.js applyFeasibilityGuardrails·isHardStopTask — 보정 규칙 그대로(누락 기준 보완, 미확인→0, 범위 교정, 확인 근거 강등, Hard-stop 단위 'Agent 수행' 교정, A+Hard-stop→B, 미확인 ≥0.75 보류, ≥0.5 신뢰도 낮음, 질문 중복 제거·5개)",
+    "new_in_v1": "formula(단위 등급·대표 등급), confidence 계산, grade_codes(보류→HOLD), rationale_templates — PE 제안(T19), 사용자 확인 전"
+  },
+  "criteria": [
+    { "code": "C1", "name": "반복성·규칙성", "high": "같은 형태로 자주 반복, 규칙·절차가 명확", "low": "매번 다르고 절차가 정의되지 않음" },
+    { "code": "C2", "name": "입력 데이터 디지털화", "high": "이메일·문서·DB 등 디지털 입력", "low": "종이, 구두, 현장 관찰 필요" },
+    { "code": "C3", "name": "판단 복잡도", "high": "체크리스트·규정으로 판단 가능", "low": "경험·맥락·협상·감정적 판단 필요" },
+    { "code": "C4", "name": "도구·시스템 접근성", "high": "API·파일·메일 등으로 접근 가능", "low": "접근 수단 없음 또는 화면 수작업만 가능" },
+    { "code": "C5", "name": "오류 영향도 (역방향)", "high": "오류 시 영향 작고 쉽게 되돌림", "low": "금전·법적·안전·고객 신뢰에 큰 영향" },
+    { "code": "C6", "name": "예외 빈도", "high": "예외가 드물고 정형화됨", "low": "예외가 잦고 다양함" },
+    { "code": "C7", "name": "책임·규제 제약", "high": "결과 책임이 Agent 사용에 무리 없음", "low": "서명·최종 승인 등 사람 책임이 법·규정상 필수" },
+    { "code": "C8", "name": "대인 상호작용", "high": "상호작용 불필요 또는 정형 안내", "low": "공감·설득·관계 형성이 핵심" }
+  ],
+  "score_scale": { "min": 1, "max": 5, "unknown": 0, "note": "5점일수록 Agent에 유리. 판단할 정보가 없으면 status '미확인' + score 0 (legacy)" },
+  "statuses": ["확인", "추정", "미확인"],
+  "decision_types": ["단순 처리", "규칙 기반 판단", "경험·재량 판단", "책임 있는 의사결정"],
+  "input_forms": ["디지털 정형", "디지털 비정형", "종이·구두", "혼합", "미확인"],
+  "hard_stop": [
+    "법적·규정상 사람의 서명, 최종 승인, 전결권 행사가 필요한 작업",
+    "인사 평가·채용 결정·징계 등 개인에게 중대한 영향을 주는 결정",
+    "되돌릴 수 없는 금전 이체·계약 체결 등 고위험 실행 행위",
+    "물리적 현장 작업이 필요한 작업",
+    "근거 없는 대량 개인정보·민감정보 처리"
+  ],
+  "hard_stop_keywords": ["승인", "결재", "서명", "전결", "계약 체결", "이체", "송금", "지급", "채용", "인사 평가", "평가 결정", "징계", "해고", "면담"],
+  "hard_stop_exempt_keywords": ["알림", "조회", "현황", "상태", "안내", "기록", "요청서 작성", "준비", "초안"],
+  "hard_stop_decision_types": ["책임 있는 의사결정"],
+  "hard_stop_rule": {
+    "expression": "hard_stop = llm_hint ∨ decision_type ∈ hard_stop_decision_types ∨ (unit.name이 hard_stop_keywords 중 하나를 포함 ∧ hard_stop_exempt_keywords 중 어느 것도 포함하지 않음)",
+    "match": "부분 문자열 포함(legacy RegExp alternation과 같음, 대소문자·정규화 없음). 키워드 검사 대상은 단위 이름(name)만 — legacy isHardStopTask와 같다",
+    "sources": ["llm", "decision_type", "keyword"],
+    "note": "hard_stop_source는 참인 조건을 모두 담는다(예: ['llm','keyword']). LLM hint가 false여도 코드 조건이 참이면 hard_stop=true(인젝션으로 hint를 끄는 것을 막음)"
+  },
+  "task_verdicts": {
+    "Agent 수행": "Agent가 단독으로 수행하고 사람은 모니터링·예외만 처리",
+    "Agent 준비 + 사람 결정": "Agent가 자료·초안·1차 판단을 준비하고 사람이 검토·승인·결정",
+    "AI 보조": "사람이 수행하고 AI는 초안 작성·검색·요약·체크 등 보조만",
+    "사람 수행": "사람이 직접 수행 (AI 관여 부적합)"
+  },
+  "hard_stop_allowed_verdicts": ["Agent 준비 + 사람 결정", "사람 수행"],
+  "grades": {
+    "A": { "name": "Agent 수행 가능", "meaning": "대부분의 작업을 Agent가 수행, 사람은 모니터링·예외 처리", "prd": "자율 수행 Agent PRD", "prd_focus": "Agent가 수행 주체. 모니터링·예외 에스컬레이션·자동 실행 한도를 중점 기술" },
+    "B": { "name": "사람 검토형 Agent", "meaning": "Agent가 수행·준비하고 핵심 지점에서 사람이 검토·승인 (Human-in-the-loop)", "prd": "사람 검토형 Agent PRD", "prd_focus": "Agent 수행 + 승인 게이트(누가, 언제, 무엇을 승인)를 기능 요구사항과 흐름에 필수 포함" },
+    "C": { "name": "AI 보조 도구 수준", "meaning": "사람이 수행하되 AI가 초안 작성·검색·요약 등을 돕는 수준 (Copilot)", "prd": "AI 보조 도구(Copilot) PRD", "prd_focus": "사람이 수행 주체. AI는 초안 작성·검색·요약·체크 등 보조만 수행하며, AI 결과를 사람이 확인 후 사용하는 흐름으로 기술. 도입 계획은 보조 기능 시범 적용 → 확대 순서" },
+    "D": { "name": "사람 수행 유지", "meaning": "Agent 전환 부적합. 프로세스·제도 개선이 우선", "prd": "", "prd_focus": "" },
+    "보류": { "name": "판정 보류", "meaning": "핵심 정보 부족으로 판정 불가", "prd": "", "prd_focus": "" }
+  },
+  "grade_codes": { "A": "A", "B": "B", "C": "C", "D": "D", "보류": "HOLD" },
+  "grade_labels": { "A": "A. Agent 수행 가능", "B": "B. 사람 검토형 Agent", "C": "C. AI 보조 도구 수준", "D": "D. 사람 수행 유지", "HOLD": "보류. 판정 보류" },
+  "prd_grades": ["A", "B", "C"],
+  "closing_grades": ["D", "HOLD"],
+  "unit_grade_verdict": { "A": "Agent 수행", "B": "Agent 준비 + 사람 결정", "C": "AI 보조", "D": "사람 수행", "HOLD": "" },
+  "formula": {
+    "gate_criteria": ["C3", "C5", "C7", "C8"],
+    "gate_note": "판단 복잡도·오류 영향·책임·대인 상호작용 — legacy 등급 설명에서 D·B를 가르는 기준(재량·책임·대인, 금전·법적 영향)",
+    "unit": {
+      "known": "status가 '미확인'이 아닌 점수(보정 뒤). avg = known 점수 평균(소수 둘째 자리 반올림 전 값으로 비교), min = known 최솟값, gate_known = known 중 gate_criteria",
+      "hold_if_known_below": 4,
+      "d_if_avg_below": 2.5,
+      "d_if_gate_low_count_at_least": 2,
+      "d_gate_low_max_score": 1,
+      "a_if_avg_at_least": 4.0,
+      "a_if_min_at_least": 3,
+      "b_if_avg_at_least": 3.0,
+      "b_if_gate_min_at_least": 2,
+      "hard_stop_cap": "B",
+      "order": [
+        "1. known 개수 < hold_if_known_below → HOLD",
+        "2. avg < d_if_avg_below, 또는 gate_known 중 점수 ≤ d_gate_low_max_score 인 기준이 d_if_gate_low_count_at_least개 이상 → D",
+        "3. avg ≥ a_if_avg_at_least ∧ min ≥ a_if_min_at_least → A (단, hard_stop이면 B로 낮추고 rule_log 'unit_hard_stop_cap')",
+        "4. avg ≥ b_if_avg_at_least ∧ (gate_known이 비었거나 그 최솟값 ≥ b_if_gate_min_at_least) → B",
+        "5. 그 밖 → C"
+      ]
+    },
+    "task": {
+      "graded": "unit_grade가 HOLD가 아닌 단위. share_X = X 단위 수 / graded 수",
+      "hold_if_no_units": true,
+      "hold_if_unknown_ratio_at_least": 0.75,
+      "hold_if_hold_unit_share_at_least": 0.5,
+      "d_if_d_share_at_least": 0.5,
+      "a_if_a_share_at_least": 0.75,
+      "a_forbidden_unit_grades": ["B", "D"],
+      "b_if_ab_share_at_least": 0.5,
+      "a_with_hard_stop": "B",
+      "order": [
+        "1. 단위 0개, 또는 전체 미확인 비율(미확인 점수 수 / 전체 점수 수, HOLD 단위 포함) ≥ hold_if_unknown_ratio_at_least, 또는 HOLD 단위 비율(HOLD 수 / 전체 단위 수) ≥ hold_if_hold_unit_share_at_least → HOLD (legacy '미확인 기준 과다 → 판정 보류')",
+        "2. share_D ≥ d_if_d_share_at_least → D",
+        "3. share_A ≥ a_if_a_share_at_least ∧ graded에 B·D 단위 없음 → A 후보. Hard-stop 단위가 하나라도 있으면 B (legacy 'Hard-stop 작업 존재 → 종합 A를 B로 조정', rule_log 'a_with_hard_stop')",
+        "4. share_A + share_B ≥ b_if_ab_share_at_least → B",
+        "5. 그 밖 → C"
+      ],
+      "boundary_note": "비율 비교는 ≥(이상). 단위 수가 적을 때의 경계(예: 단위 4개 중 D 2개 = 0.5 → D)는 eval 사례 손계산 표(_workspace/M3b/02_prompt-engineer_changes.md T19 §4)로 확인"
+    }
+  },
+  "confidence": {
+    "levels": ["높음", "중간", "낮음"],
+    "low_if_unknown_ratio_at_least": 0.5,
+    "medium_if_unknown_ratio_at_least": 0.25,
+    "medium_if_estimated_ratio_at_least": 0.5,
+    "order": [
+      "unknown_ratio = 미확인 점수 / 전체 점수, estimated_ratio = '추정' 점수 / 전체 점수 (근거 강등 뒤 값)",
+      "1. unknown_ratio ≥ 0.5 → 낮음 (legacy '미확인 기준 절반 이상 → 신뢰도 낮음')",
+      "2. unknown_ratio ≥ 0.25 또는 estimated_ratio ≥ 0.5 → 중간",
+      "3. 그 밖 → 높음"
+    ]
+  },
+  "corrections": {
+    "missing_criterion": "단위에 빠진 기준은 {score:0, status:'미확인', rationale:'평가 누락 (자동 보완)', evidence:''} 추가 (legacy)",
+    "duplicate_criterion": "같은 단위·같은 code가 두 번 오면 처음 것만 사용 (legacy)",
+    "unknown_score": "status '미확인'이면 score = 0 (legacy)",
+    "range": "status가 '미확인'이 아닌데 score가 1~5 밖이면 1~5로 자르고(0 → 1) rule_log 'score_range' (legacy '점수 범위 교정')",
+    "evidence": "status '확인'인데 evidence가 원문(마스킹된 요청·답변·문서, 꺾쇠 전각 변환본 포함)에 없으면 '추정'으로 강등하고 evidence = '' (legacy evidenceInSource 이식 — 분석 보고서 문장은 원문이 아님). 단위 status도 같은 규칙, 단위 evidence는 '(원문에서 인용 확인 불가) ' 접두",
+    "hard_stop_verdict": "hard_stop 단위의 verdict가 hard_stop_allowed_verdicts 밖이면 'Agent 준비 + 사람 결정'으로 교정, hard_stop_reason이 비었으면 '승인·결정 성격의 작업 (자동 판별: 사람 확인 필요)' (legacy)",
+    "unknown_unit_reference": "scores[].unit이 units[].no에 없으면 버리고 rule_log 'orphan_score'"
+  },
+  "questions": { "max": 5, "dedupe_similarity_above": 0.8, "note": "중복(유사도 > 0.8) 제거 후 앞에서 5개, id q1~q5 다시 매김 (legacy)" },
+  "rule_log_types": {
+    "evidence_downgrade": "근거 불일치 → 추정으로 강등",
+    "score_range": "점수 범위 교정",
+    "missing_criterion": "누락 기준 → 미확인으로 보완",
+    "orphan_score": "단위가 없는 점수 제거",
+    "hard_stop_detected": "Hard-stop 판별(코드)",
+    "hard_stop_verdict": "Hard-stop 작업 'Agent 수행' → 'Agent 준비 + 사람 결정'",
+    "unit_hard_stop_cap": "Hard-stop 단위 등급 A → B",
+    "a_with_hard_stop": "Hard-stop 작업 존재 → 종합 A를 B로 조정",
+    "hold_unknown": "미확인 기준 과다 → 판정 보류",
+    "hold_units": "판정 보류 단위 과다 → 판정 보류",
+    "confidence_low": "미확인 기준 절반 이상 → 신뢰도 낮음",
+    "question_duplicate": "중복 질문 제거",
+    "question_overflow": "질문 5개 초과분 제거",
+    "verdict_differs": "LLM 제안 판정과 단위 등급이 다름(표시만)"
+  },
+  "rationale_templates": [
+    "업무 단위 {units}개: A {A} · B {B} · C {C} · D {D} · 보류 {HOLD} (규칙 엔진 {rules_version})",
+    "Hard-stop 단위 {hard_stop_count}개{hard_stop_names}",
+    "대표 등급 {grade}: {rule}",
+    "미확인 기준 {unknown}/{total} ({unknown_pct}%), 추정 {estimated}/{total} → 신뢰도 {confidence}"
+  ]
+}

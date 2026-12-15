@@ -1,0 +1,29 @@
+{
+ "scan_msg": "텍스트가 거의 없는 PDF입니다(스캔·이미지 문서로 보입니다). 문자 인식(OCR)은 지원하지 않으니 내용을 텍스트로 붙여 넣어 주세요. / 텍스트가 거의 없는 PDF입니다(스캔·이미지 문서로 보입니다). 문자 인식(OCR)은 지원하지 않으니 내용을 텍스트로 붙여 넣어 주세요.",
+ "paste_open": true,
+ "paste_req": [
+  {
+   "source": "paste",
+   "tag": "other",
+   "text": "붙여넣은 메모 제어문자 시험 문서입니다.",
+   "hasNUL": false,
+   "hasBEL": false,
+   "raw_has_u0000_escape": false
+  }
+ ],
+ "five_state": {
+  "summary": "5 / 5개 · 합계 651 / 100,000자 (마스킹 후 기준)",
+  "fileDisabled": true,
+  "pasteDisabled": true,
+  "labelAria": "true"
+ },
+ "preview": [
+  "LLM으로 보내기 전에 개인정보 0건을 마스킹합니다.",
+  "참고문서 · 가상_주간실적_취합_절차.txt (업무 절차(SOP)) · 탐지 0건",
+  "참고문서 · 가상_대시보드_게시_규정.pdf (규정·정책) · 탐지 0건",
+  "참고문서 · 가상_대시보드_서식_안내.docx (매뉴얼) · 탐지 0건",
+  "참고문서 · 가상_상품코드_매핑_기준.md (기타) · 탐지 0건",
+  "참고문서 · 붙여넣은 텍스트 (기타) · 탐지 0건"
+ ],
+ "after_delete": "3 / 5개 · 합계 456 / 100,000자 (마스킹 후 기준) | 3 | fileDisabled=false"
+}

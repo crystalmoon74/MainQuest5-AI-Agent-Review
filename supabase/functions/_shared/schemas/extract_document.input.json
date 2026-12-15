@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "extract_document.input.json",
+  "title": "extract_document 입력",
+  "description": "PRD §6.2 {doc_id}. 루프는 doc_id가 state.inputs.docs에 있는지 먼저 확인한다(없으면 실행하지 않고 invalid_args).",
+  "x-gemini": {
+    "response_schema": "n/a",
+    "note": "LLM 출력이 아니다(서버 함수 입출력). 변환 필요 없음"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "doc_id"
+  ],
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    }
+  }
+}

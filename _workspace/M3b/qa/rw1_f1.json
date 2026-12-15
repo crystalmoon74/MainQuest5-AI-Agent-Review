@@ -1,0 +1,33 @@
+{
+ "screen": {
+  "has_range": [
+   "3~4",
+   "1~2",
+   "1~2"
+  ],
+  "has34": false,
+  "has12": false,
+  "del": 0,
+  "ctx": "수작업을 수행 중임. 매주 3~4시간이 소요되며, 매핑표에 없는 신규"
+ },
+ "files": [
+  "[M3b-2 QA] 주간 판매 실적 데이터 취합 및 사내 대시보드 갱신_PRD_v1.html",
+  "[M3b-2 QA] 주간 판매 실적 데이터 취합 및 사내 대시보드 갱신_PRD_v1.md"
+ ],
+ "[M3b-2 QA] 주간 판매 실적 데이터 취합 및 사내 대시보드 갱신_PRD_v1.html": {
+  "len": 11659,
+  "range34": true,
+  "range12": true,
+  "bad34": false,
+  "del": 0,
+  "script": 0
+ },
+ "[M3b-2 QA] 주간 판매 실적 데이터 취합 및 사내 대시보드 갱신_PRD_v1.md": {
+  "len": 7054,
+  "range34": true,
+  "range12": true,
+  "bad34": false,
+  "del": 0,
+  "script": 0
+ }
+}

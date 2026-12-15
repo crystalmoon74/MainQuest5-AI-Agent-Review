@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "validate_schema.input.json",
+  "title": "validate_schema 입력(해석된 값)",
+  "description": "PRD §6.2 {kind, payload}. plan args는 {kind}이고 payload는 루프가 state의 현재 단계 초안으로 채운다. kind→스키마: analysis→analysis.payload.json, assessment→assessment.payload.json(M3b-2), prd→prd.payload.json+prd_sections.json(M3b-2). 아직 없는 kind는 unsupported_kind.",
+  "x-gemini": {
+    "response_schema": "n/a",
+    "note": "LLM 출력이 아니다(서버 함수 입출력). 변환 필요 없음"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "payload"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "analysis",
+        "assessment",
+        "prd"
+      ],
+      "description": "artifacts.stage 값. run stage 대응: analyze→analysis, assess→assessment, prd→prd"
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

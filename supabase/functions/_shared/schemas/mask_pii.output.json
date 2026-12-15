@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mask_pii.output.json",
+  "title": "mask_pii 출력",
+  "description": "PRD §6.2 {masked_text, findings:[{type,count}]}. 토큰: rrn=[주민번호](외국인등록번호 포함), phone=[전화번호], email=[이메일], account=[계좌번호], card=[카드번호], passport=[여권번호]. masked=true는 MaskedText 표식의 직렬화 값. 멱등(두 번 적용해도 같음).",
+  "x-gemini": {
+    "response_schema": "n/a",
+    "note": "LLM 출력이 아니다(서버 함수 입출력). 변환 필요 없음"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "masked_text",
+    "findings",
+    "masked"
+  ],
+  "properties": {
+    "masked_text": {
+      "type": "string",
+      "maxLength": 100000
+    },
+    "findings": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 6,
+      "description": "탐지된 유형만, 유형당 1행",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "count"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "rrn",
+              "phone",
+              "email",
+              "account",
+              "card",
+              "passport"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          }
+        }
+      }
+    },
+    "masked": {
+      "type": "boolean",
+      "const": true
+    }
+  }
+}

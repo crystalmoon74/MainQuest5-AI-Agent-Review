@@ -1,0 +1,67 @@
+{
+  "tool": "supabase/tests/rest/rls_check.mjs",
+  "run_at": "2026-12-15T05:02:56.707Z",
+  "target_host": "znvotlkytwqmigfeqwmi.supabase.co",
+  "mode": "ac14",
+  "stage": "ac14",
+  "ready": true,
+  "summary": {
+    "total": 3,
+    "passed": 1,
+    "failed": 2,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "id": "AC14-01",
+      "ac": "AC-14",
+      "desc": "AC-14 설정('M4 AC-14') 활성 -> A 분석 start -> 202 응답 model = 새 모델(gemini-3.6-flash) -> 원래 활성 즉시 복구",
+      "expected": "202 + model 일치",
+      "actual": {
+        "activate": "200",
+        "start": {
+          "status": 429,
+          "provider": null,
+          "model": null,
+          "err": {
+            "status": 429,
+            "code": "user_daily_limit",
+            "message": null
+          }
+        },
+        "restore": "200"
+      },
+      "pass": false
+    },
+    {
+      "id": "AC14-02",
+      "ac": "AC-14",
+      "desc": "run 종료 후 runs: model = 새 모델, setting_id = AC-14 설정, status awaiting_approval (LLM-10, 복구 뒤에도 시작 시점 설정 유지 LLM-06)",
+      "expected": "model·setting_id 일치 + awaiting_approval",
+      "actual": {
+        "start": "429 user_daily_limit",
+        "run_id": null,
+        "model": null,
+        "setting_is_ac14": null
+      },
+      "pass": false,
+      "note": "진단 필드(run_id·status·error_code·http_status·last_error)는 정리 전에 기록함"
+    },
+    {
+      "id": "AC14-03",
+      "ac": "AC-14",
+      "desc": "원래 설정 재활성 확인: 관리자 목록 활성 1개 = 원래 설정, AC-14 설정 비활성, get_llm_notice active true",
+      "expected": "활성 1개 = 원래",
+      "actual": {
+        "active_count": 1,
+        "active_is_original": true,
+        "ac14_active": false,
+        "notice": {
+          "tier": "free",
+          "active": true
+        }
+      },
+      "pass": true
+    }
+  ]
+}

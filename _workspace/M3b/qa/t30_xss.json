@@ -1,0 +1,46 @@
+{
+ "dom": {
+  "xss": 0,
+  "img": 0,
+  "script": 0,
+  "iframe": 0,
+  "svg": 0,
+  "onattr": 0,
+  "links": [
+   {
+    "href": null,
+    "rel": "",
+    "target": "",
+    "title": ""
+   }
+  ],
+  "jsHref": 0
+ },
+ "literal_text_present": {
+  "script_text": true,
+  "img_text": true,
+  "js_link_text": false
+ },
+ "csp_violations": 0,
+ "files": [
+  "[M3b-2 fixture] XSS PRD 1 (A)_PRD_v1.html",
+  "[M3b-2 fixture] XSS PRD 1 (A)_PRD_v1.md"
+ ],
+ "html_checks": {
+  "script_tag": false,
+  "on_attr": false,
+  "img_tag": false,
+  "iframe": false,
+  "js_href": false,
+  "csp": true,
+  "literal_escaped": true,
+  "hrefs": []
+ },
+ "opened_html": {
+  "title": "[M3b-2 fixture] XSS PRD 1 (A) PRD v1",
+  "scripts": 0,
+  "xss": 0,
+  "imgs": 0
+ },
+ "external_requests_on_open": []
+}

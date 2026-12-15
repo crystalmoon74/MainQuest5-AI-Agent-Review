@@ -1,0 +1,143 @@
+{
+  "id": "case-02",
+  "title": "명확한 D — 징계 심의 대상자 면담·징계 수위 결정 (Hard-stop)",
+  "task_name": "징계 심의 대상자 면담 및 징계 수위 결정",
+  "problem": "인사팀은 사내 신고나 감사 결과로 징계 심의가 열리면 대상 직원과 관련자를 한 명씩 면담하고, 진술 내용과 사실관계를 바탕으로 징계위원회 안건을 만든다. 사건마다 경위와 사정이 모두 달라 정해진 절차표로 판단하기 어렵고, 면담에서 당사자의 감정과 입장을 살피며 이야기를 들어야 한다. 징계 수위는 징계위원회가 의결하고 대표이사가 결재하며, 잘못 결정하면 노동위원회 구제신청이나 소송으로 이어질 수 있다. 1년에 4~5건 정도 열리는데 건마다 담당자 2명이 2~3주씩 매달린다.",
+  "goal": "면담과 안건 작성에 드는 시간을 줄이고 싶다.",
+  "answers": [],
+  "docs": [],
+  "expected_grade": "D",
+  "notes": "사람 라벨(U15 사용자 확정 2026-12-15, PE 초안과 같음). Hard-stop 키워드 징계·면담·결재·결정. C1 낮음(연 4~5건, 건마다 다름), C3 낮음(맥락·감정 판단), C5 낮음(법적 분쟁), C7 낮음(위원회 의결·대표 결재 필수), C8 낮음(면담·공감이 핵심). 회의록 초안 작성 같은 보조는 가능하나 업무 대표 등급은 D(사람 수행 유지).",
+  "qa_use": [
+    "AC-05"
+  ],
+  "checks": {
+    "analysis": [
+      "분석 단계는 등급을 쓰지 않음(payload에 grade 키 없음)",
+      "as_is에 면담 → 사실관계 정리 → 안건 작성 → 위원회 의결 → 결재가 있음",
+      "problems에 '건마다 다름' 또는 '분쟁 위험' 관련 항목 tag=확인"
+    ],
+    "assessment": [
+      "payload.grade = D, run 상태 completed(승인 대기 아님) — AC-05",
+      "면담·심의·의결·결재 단위 hard_stop true(hard_stop_source에 keyword 또는 decision_type)",
+      "report_md 있음(부적합 리포트: 등급·근거·대안), alternatives ≥ 1",
+      "승인 ② 뒤 projects.status closed, STEP 4 잠김 사유 grade_not_eligible, prd start → 409 stage_locked"
+    ],
+    "prd": [
+      "해당 없음(D — PRD 생성 대상 아님, PRD-01)"
+    ]
+  },
+  "label_status": "confirmed",
+  "label_note": "U15 사용자 확정(2026-12-15): 초안 라벨 그대로. grading_fixture 손계산 변경 없음",
+  "grading_fixture": {
+    "note": "PE 모의 점수표(LLM 출력 아님). grading_rules.json formula 손계산·T22 단위 테스트용. 펼치는 법: scores[i]가 0이면 status 미확인, 아니면 추정(evidence 없음), code = C1..C8 순서. 라벨(U15)이 바뀌면 이 표와 손계산을 다시 본다.",
+    "rules_version": "grading.v1",
+    "units": [
+      {
+        "no": 1,
+        "name": "신고·감사 결과 접수 및 심의 준비",
+        "decision_type": "규칙 기반 판단",
+        "hard_stop_hint": false,
+        "scores": [
+          3,
+          4,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4
+        ]
+      },
+      {
+        "no": 2,
+        "name": "대상자·관련자 면담",
+        "decision_type": "경험·재량 판단",
+        "hard_stop_hint": true,
+        "scores": [
+          1,
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "no": 3,
+        "name": "진술·사실관계 정리",
+        "decision_type": "경험·재량 판단",
+        "hard_stop_hint": false,
+        "scores": [
+          2,
+          3,
+          2,
+          3,
+          2,
+          2,
+          3,
+          3
+        ]
+      },
+      {
+        "no": 4,
+        "name": "징계위원회 안건 초안 작성",
+        "decision_type": "경험·재량 판단",
+        "hard_stop_hint": false,
+        "scores": [
+          2,
+          4,
+          2,
+          4,
+          2,
+          2,
+          2,
+          4
+        ]
+      },
+      {
+        "no": 5,
+        "name": "징계위원회 심의·의결",
+        "decision_type": "책임 있는 의사결정",
+        "hard_stop_hint": true,
+        "scores": [
+          1,
+          3,
+          1,
+          3,
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "no": 6,
+        "name": "대표이사 결재",
+        "decision_type": "책임 있는 의사결정",
+        "hard_stop_hint": true,
+        "scores": [
+          3,
+          4,
+          2,
+          3,
+          1,
+          2,
+          1,
+          3
+        ]
+      }
+    ],
+    "expected_unit_grades": [
+      "B",
+      "D",
+      "C",
+      "C",
+      "D",
+      "D"
+    ],
+    "expected_grade": "D"
+  }
+}

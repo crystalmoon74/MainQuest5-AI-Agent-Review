@@ -1,0 +1,32 @@
+{
+ "steps": [
+  {
+   "k": "url",
+   "v": "#/projects"
+  },
+  {
+   "k": "after_create",
+   "v": "#/p/a1b14a79-82d5-46b4-bf06-a5bdbc761240/step/1"
+  },
+  {
+   "k": "step1_status",
+   "v": "저장됨 23:23"
+  },
+  {
+   "k": "step2_text",
+   "v": "⚠\n무료 티어 사용 중 — 기밀·개인정보 입력 금지\n\n본문으로 건너뛰기\nAI Agent 전환 검토\n← 목록으로\n/\n[M3b QA] 주간 판매 실적 데이터 취합 및 사내 대시보드 갱신\n작성중\nRLS테스트A\nIT운영팀\n로그아웃\n\n단계\n\n✓\nSTEP 1\n업무 입력\n, 완료\n●\nSTEP 2\n업무 분석\n, 진행 중\n🔒\nSTEP 3\n적합성 판정\n, 잠김 — 승인 ① (STEP 2 분석 결과 승인) 후 열립니다.\n🔒\nSTEP 4\nPRD 생성\n, 잠김 — 승인 ② (STEP 3 판정 결과 승인) 후 열립니다.\n🔒\nSTEP 5\n결과·내보내기\n, 잠김 — 승인 ③ (STEP 4 PRD 확정) 후 열립니다.\n\n✓ 완료 · ● 진행 중 · 🔒 잠김 · ↻ 재실행 필요\n\nSTEP 2\n\n업무 분석\n\n업무 입력을 AI가 분석해 AS-IS 프로세스, 문제점, 개선 목표를 정리합니다. 결과를 확인하고 승인 ①을 하면 STEP 3 적합성 판정이 열립니다.\n\n분석 실행\n\nSTEP 1 입력으로 AI 분석을 실행"
+  },
+  {
+   "k": "click_start",
+   "v": true
+  },
+  {
+   "k": "first_log_ms",
+   "v": 3034
+  }
+ ],
+ "pid_prefix": "a1b14a79",
+ "total_ms": 9177,
+ "panel": "실행 로그\n접기\n실행 중\n시작 23:23:47\n\n모델 gemini · gemini-3.5-flash-lite\n\n반복 0회 · 토큰 0→0\n\n실행 취소\n23:23:47\n도구 호출\nmask_pii\n0→0 tok\n\n입력 개인정보 마스킹(자동, LLM 전송 전)\n\n상세\n23:23:48\n관찰\nmask_pii\n1 ms\n0→0 tok\n\n입력 마스킹 완료: 탐지 0건\n\n상세\n23:23:49\n계획\n1,421 ms\n1,310→63 tok\n\n입력 데이터가 이미 마스킹되어 있으므로, 분석 초안을 작성하기 위해 analyze_task를 실행합니다.\n\n상세\n23:23:49\n도구 호출\nanalyze_task\n0→0 tok\n\nanalyze_task 실행\n\n상세\n23:23:54\n관찰\nanalyze_task\n4,294 ms\n1,725→1,092 tok\n\n분석 초안: AS-IS 3, 문제점 2, 목표 2, 질문 1\n\n상세",
+ "main": "⚠\n무료 티어 사용 중 — 기밀·개인정보 입력 금지\n\n본문으로 건너뛰기\nAI Agent 전환 검토\n← 목록으로\n/\n[M3b QA] 주간 판매 실적 데이터 취합 및 사내 대시보드 갱신\n작성중\nRLS테스트A\nIT운영팀\n로그아웃\n\n단계\n\n✓\nSTEP 1\n업무 입력\n, 완료\n●\nSTEP 2\n업무 분석\n, 진행 중\n🔒\nSTEP 3\n적합성 판정\n, 잠김 — 승인 ① (STEP 2 분석 결과 승인) 후 열립니다.\n🔒\nSTEP 4\nPRD 생성\n, 잠김 — 승인 ② (STEP 3 판정 결과 승인) 후 열립니다.\n🔒\nSTEP 5\n결과·내보내기\n, 잠김 — 승인 ③ (STEP 4 PRD 확정) 후 열립니다.\n\n✓ 완료 · ● 진행 중 · 🔒 잠김 · ↻ 재실행 필요\n\nSTEP 2\n\n업무 분석\n\n업무 입력을 AI가 분석해 AS-IS 프로세스, 문제점, 개선 목표를 정리합니다. 결과를 확인하고 승인 ①을 하면 STEP 3 적합성 판정이 열립니다.\n\n분석 실행\n\nSTEP 1 입력으로 AI 분석을 실행합니다. 입력은 개인정보를 가린 뒤 보내며, 보통 1~2분 걸립니다. 진행 상황은 오른쪽 실행 로그에서 볼 수 있습니다.\n\n분석 실행 중\n\n업무 분석 결과를 확인하고 있습니다\n\n실행 취소\n\n오늘 실행 한도 17/20회 사용 · 12월 15일 00:00 초기화\n\n실행 로그\n접기\n실행 중\n시작 23:23:47\n\n모델 gemini · gemini-3.5-flash-lite\n\n반복 0회 · 토큰 0→0\n\n실행 취소\n23:23:47\n도구 호출\nmask_pii\n0→0 tok\n\n입력 개인정보 마스킹(자동, LLM 전송 전)\n\n상세\n23:23:48\n관찰\nmask_pii\n1 ms\n0→0 tok\n\n입력 마스킹 완료: 탐지 0건\n\n상세\n23:23:49\n계획\n1,421 ms\n1,310→63 tok\n\n입력 데이터가 이미 마스킹되어 있으므로, 분석 초안을 작성하기 위해 analyze_task를 실행합니다.\n\n상세\n23:23:49\n도구 호출\nanalyze_task\n0→0 tok\n\nanalyze_task 실행\n\n상세\n23:23:54\n관찰\nanalyze_task\n4,294 ms\n1,725→1,092 tok\n\n분석 초안: AS-IS 3, 문제점 2, 목표 2, 질문 1\n\n상세"
+}

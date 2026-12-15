@@ -1,0 +1,209 @@
+{
+ "steps": [
+  {
+   "k": "B_usage_before",
+   "v": {
+    "used": 11,
+    "limit": 50,
+    "active": true,
+    "reset_at": "2026-12-16T00:00:00+09:00"
+   }
+  },
+  {
+   "k": "orig",
+   "v": {
+    "name": "Gemini API",
+    "model": "gemini-3.5-flash-lite"
+   }
+  },
+  {
+   "k": "target",
+   "v": {
+    "name": "M3b AC-10",
+    "model": "gemini-nonexistent-model",
+    "per_user": 20
+   }
+  },
+  {
+   "k": "save_input",
+   "v": 200
+  },
+  {
+   "k": "ui_before",
+   "v": " 3 적합성 판정이 열립니다.\n\n분석 실행\n\nSTEP 1 입력으로 AI 분석을 실행합니다. 입력은 개인정보를 가린 뒤 보내며, 보통 1~2분 걸립니다. 진행 상황은 오른쪽 실행 로그에서 볼 수 있습니다.\n\n분석 실행\n\n오늘 실행 한도 11/50회 사용 · 12월 16일 00:00 초기화"
+  },
+  {
+   "k": "activate_ac10",
+   "v": 200
+  },
+  {
+   "k": "click",
+   "v": true
+  },
+  {
+   "k": "run_seen",
+   "v": {
+    "status": "running",
+    "model": "gemini-nonexistent-model",
+    "ms": 618
+   }
+  },
+  {
+   "k": "restore",
+   "v": {
+    "restore_status": 200,
+    "active_now": [
+     "Gemini API"
+    ],
+    "restored_ms": 826
+   }
+  },
+  {
+   "k": "badges_seen",
+   "v": [
+    "재시도 1/3",
+    "재시도 2/3",
+    "재시도 3/3"
+   ]
+  },
+  {
+   "k": "panel_status",
+   "v": "실패"
+  },
+  {
+   "k": "panel_head",
+   "v": "실행 로그 | 접기 | 실패 | 시작 08:20:35 | 모델 gemini · gemini-nonexistent-model | 반복 1회 · 토큰 0→0 | 08:20:36 | 도구 호출 | mask_pii | 0→0 tok | 입력 개인정보 마스킹(자동, LLM 전송 전) | 상세 | 08:20:36 | 관찰 | mask_pii | 1 ms | 0→0 tok | 입력 마스킹 완료: 탐지 0건 | 상세 | 08:20:36 | 오류 | 재시도 1/3 | 201 ms | 0→0 tok | LLM 호출 실패(model_not_found)"
+  },
+  {
+   "k": "run_note",
+   "v": [
+    "실패: 모델을 찾을 수 없어 3회 재시도 후 중단했습니다. 관리자에게 모델 설정 확인을 요청해 주세요",
+    "다시 시도",
+    "오늘 실행 한도 11/20회 사용 · 12월 16일 00:00 초기화"
+   ]
+  },
+  {
+   "k": "retry_lines",
+   "v": [
+    "모델 gemini · gemini-nonexistent-model",
+    "재시도 1/3",
+    "LLM 호출 실패(model_not_found) - 1초 뒤 재시도 1/3",
+    "재시도 2/3",
+    "LLM 호출 실패(model_not_found) - 2초 뒤 재시도 2/3",
+    "재시도 3/3",
+    "LLM 호출 실패(model_not_found) - 4초 뒤 재시도 3/3",
+    "plan LLM 호출 실패(model_not_found)",
+    "모델을 찾을 수 없어 3회 재시도 후 중단했습니다. 관리자에게 모델 설정 확인을 요청해 주세요."
+   ]
+  },
+  {
+   "k": "final_error_line",
+   "v": [
+    "LLM 호출 실패(model_not_found) - 1초 뒤 재시도 1/3",
+    "LLM 호출 실패(model_not_found) - 2초 뒤 재시도 2/3",
+    "LLM 호출 실패(model_not_found) - 4초 뒤 재시도 3/3",
+    "plan LLM 호출 실패(model_not_found)"
+   ]
+  },
+  {
+   "k": "buttons",
+   "v": [
+    "다시 시도"
+   ]
+  },
+  {
+   "k": "after_reload",
+   "v": [
+    "분석 실행",
+    "실패: 모델을 찾을 수 없어 3회 재시도 후 중단했습니다. 관리자에게 모델 설정 확인을 요청해 주세요",
+    "다시 시도"
+   ]
+  },
+  {
+   "k": "step1_nav_ok",
+   "v": true
+  },
+  {
+   "k": "list_ok",
+   "v": true
+  },
+  {
+   "k": "step2_again",
+   "v": [
+    "실패: 모델을 찾을 수 없어 3회 재시도 후 중단했습니다. 관리자에게 모델 설정 확인을 요청해 주세요",
+    "다시 시도"
+   ]
+  },
+  {
+   "k": "run_row",
+   "v": {
+    "status": "failed",
+    "model": "gemini-nonexistent-model",
+    "error_code": "model_not_found",
+    "error_message": "모델을 찾을 수 없어 3회 재시도 후 중단했습니다. 관리자에게 모델 설정 확인을 요청해 주세요."
+   }
+  },
+  {
+   "k": "run_logs",
+   "v": [
+    {
+     "seq": 3,
+     "summary": "LLM 호출 실패(model_not_found) - 1초 뒤 재시도 1/3",
+     "attempt": 1,
+     "max": 3,
+     "http": 404
+    },
+    {
+     "seq": 4,
+     "summary": "LLM 호출 실패(model_not_found) - 2초 뒤 재시도 2/3",
+     "attempt": 2,
+     "max": 3,
+     "http": 404
+    },
+    {
+     "seq": 5,
+     "summary": "LLM 호출 실패(model_not_found) - 4초 뒤 재시도 3/3",
+     "attempt": 3,
+     "max": 3,
+     "http": 404
+    },
+    {
+     "seq": 6,
+     "summary": "plan LLM 호출 실패(model_not_found)",
+     "http": 404
+    },
+    {
+     "seq": 7,
+     "summary": "모델을 찾을 수 없어 3회 재시도 후 중단했습니다. 관리자에게 모델 설정 확인을 요청해 주세요.",
+     "final": true
+    }
+   ]
+  },
+  {
+   "k": "final_active",
+   "v": [
+    {
+     "name": "Gemini API",
+     "model": "gemini-3.5-flash-lite"
+    }
+   ]
+  },
+  {
+   "k": "B_usage_after",
+   "v": {
+    "used": 15,
+    "limit": 50,
+    "active": true,
+    "reset_at": "2026-12-16T00:00:00+09:00"
+   }
+  }
+ ],
+ "pid": "93ce96f2-a8fe-466a-946c-bcbff19691bb",
+ "restore": {
+  "restore_status": 200,
+  "active_now": [
+   "Gemini API"
+  ],
+  "restored_ms": 826
+ }
+}

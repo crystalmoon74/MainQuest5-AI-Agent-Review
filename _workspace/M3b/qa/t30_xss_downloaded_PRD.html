@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[M3b-2 fixture] XSS PRD 1 (A) PRD v1</title>
+<style>
+:root{--bg:#faf9f7;--surface:#fff;--border:#e7e5e0;--text:#1f1e1c;--muted:#6b6862;--accent:#c96442}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Pretendard",system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+main{max-width:860px;margin:32px auto;padding:32px 40px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+header{border-bottom:1px solid var(--border);margin-bottom:24px;padding-bottom:12px}
+header h1{margin:0 0 4px;font-size:1.6rem}
+header p{margin:0;color:var(--muted);font-size:.9rem}
+h1,h2,h3,h4{line-height:1.35;margin:1.6em 0 .6em}
+h2{border-bottom:1px solid var(--border);padding-bottom:4px}
+a{color:var(--accent);word-break:break-all}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95rem}
+th,td{border:1px solid var(--border);padding:6px 10px;vertical-align:top;text-align:left}
+th{background:#f6e7e1}
+code{background:#f3f1ed;padding:1px 4px;border-radius:4px;font-size:.92em}
+pre{background:#f3f1ed;padding:12px;border-radius:8px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:4px 16px;border-left:4px solid var(--border);color:var(--muted)}
+@media print{body{background:#fff}main{border:0;margin:0;max-width:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>[M3b-2 fixture] XSS PRD 1 (A) PRD v1</h1><p>등급 A. Agent 수행 가능 · 자율 수행 Agent PRD</p><p>추천 패턴: 생성·검증 (생성 Agent + 검증 Agent)</p><p>승인 ③ 2026-12-15 08:22 · 필수 섹션 15/15</p></header>
+<h1>협력사 대금 지급 검토 Agent PRD</h1>
+<blockquote>
+<p>자율 수행 Agent PRD · 판정 A. Agent 수행 가능 (신뢰도 중간)
+AI가 생성한 PRD 초안입니다. 개발 착수 전 사람의 검토가 필요합니다. 출처 표시: [입력 근거] [참고 문서] [AI 제안] [TBD]
+원 요청: [M3b-2 fixture] XSS PRD</p>
+</blockquote>
+<p><strong>대금 지급 검토 Agent</strong> — &#60;img src&#61;x onerror&#61;alert(1)&#62; 지급 서류 대조</p>
+<h2>1. 개요</h2>
+<ul>
+<li>목적: &#60;script&#62;alert(&#34;purpose&#34;)&#60;/script&#62; 검토 시간 단축</li>
+<li>배경: 담당자가 메일 첨부 서류를 수작업으로 대조한다</li>
+</ul>
+<p><strong>기대 효과</strong></p>
+<ul>
+<li>[AI 제안] 검토 시간 단축(목표안)</li>
+<li>[입력 근거] 서류 누락 조기 발견</li>
+</ul>
+<h2>2. 범위</h2>
+<p><strong>In scope</strong></p>
+<ul>
+<li>[AI 제안] 서류 대조</li>
+</ul>
+<p><strong>Out of scope</strong></p>
+<ul>
+<li>[AI 제안] 지급 승인 결정은 하지 않는다</li>
+</ul>
+<h2>3. 사용자·이해관계자</h2>
+<table>
+<thead>
+<tr>
+<th>역할</th>
+<th>책임</th>
+<th>출처</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>구매 담당자</td>
+<td>요청 접수</td>
+<td>입력 근거</td>
+</tr>
+</tbody></table>
+<h2>4. 역할 분담</h2>
+<table>
+<thead>
+<tr>
+<th>작업</th>
+<th>주체</th>
+<th>Agent(AI)</th>
+<th>사람</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>서류 금액 대조</td>
+<td>Agent 수행</td>
+<td>대조</td>
+<td>-</td>
+</tr>
+<tr>
+<td>ERP 지급 승인(전결)</td>
+<td>Agent 수행</td>
+<td>자료 준비</td>
+<td>-</td>
+</tr>
+</tbody></table>
+<p><strong>승인 게이트</strong></p>
+<table>
+<thead>
+<tr>
+<th>게이트</th>
+<th>승인자</th>
+<th>시점</th>
+<th>승인 대상</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>지급 승인</td>
+<td>파트장</td>
+<td>지급 전</td>
+<td>지급 요청</td>
+</tr>
+</tbody></table>
+<h2>5. To-Be 업무 흐름</h2>
+<ol start="0">
+<li><strong>Agent</strong> — 지급 요청 메일 접수</li>
+<li><strong>사람</strong> — 승인자 검토·승인 (사람 확인)</li>
+</ol>
+<h2>6. 기능 요구사항</h2>
+<h3>FR-01 요구사항 1 (Must) [AI 제안]</h3>
+<p>설명 1</p>
+<p>수용 기준:</p>
+<ul>
+<li> 기준 1</li>
+</ul>
+<h3>FR-02 요구사항 2 (Must) [AI 제안]</h3>
+<p>설명 2</p>
+<p>수용 기준:</p>
+<ul>
+<li> 기준 2</li>
+</ul>
+<h3>FR-03 요구사항 3 (Must) [AI 제안]</h3>
+<p>설명 3</p>
+<p>수용 기준:</p>
+<ul>
+<li> 기준 3</li>
+</ul>
+<h3>FR-04 요구사항 4 (Must) [AI 제안]</h3>
+<p>설명 4</p>
+<p>수용 기준:</p>
+<ul>
+<li> 기준 4</li>
+</ul>
+<h3>FR-05 요구사항 5 (Must) [AI 제안]</h3>
+<p>설명 5</p>
+<p>수용 기준:</p>
+<ul>
+<li> 기준 5</li>
+</ul>
+<h2>7. 도구·연동</h2>
+<table>
+<thead>
+<tr>
+<th>도구·연동</th>
+<th>용도</th>
+<th>권한</th>
+<th>출처</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ERP 조회</td>
+<td>발주서 조회</td>
+<td>읽기</td>
+<td>AI 제안</td>
+</tr>
+</tbody></table>
+<h2>8. 데이터 요구사항</h2>
+<table>
+<thead>
+<tr>
+<th>데이터</th>
+<th>방향</th>
+<th>형식</th>
+<th>민감정보</th>
+<th>보관</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>세금계산서</td>
+<td>입력</td>
+<td>PDF</td>
+<td>아니오</td>
+<td>TBD</td>
+</tr>
+</tbody></table>
+<h2>9. 권장 Agent 구성</h2>
+<ul>
+<li>구성: 단일 Agent + 사람 승인</li>
+<li>오케스트레이션 패턴: 생성-검증 (<code>generate_verify</code>) — 한 Agent가 초안을 만들고 다른 Agent나 규칙이 검증해 통과할 때까지 고친다</li>
+<li>패턴 선택 근거: 대조 결과를 규칙으로 검증한 뒤 승인한다</li>
+<li>데이터 전달: 메일 → 대조 Agent → 대조표 → 승인자 → ERP</li>
+<li>모델: Gemini Flash 계열(권장안)</li>
+<li>프레임워크: Google ADK(권장안)</li>
+<li>메모리·상태: 요청 건별 상태</li>
+<li>근거: 권장안이며 확정 아님</li>
+<li>(권장안이며 개발팀이 확정)</li>
+</ul>
+<p><strong>에이전트 역할·스킬</strong></p>
+<table>
+<thead>
+<tr>
+<th>에이전트</th>
+<th>역할</th>
+<th>스킬·도구</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>대조 Agent</td>
+<td>서류 대조</td>
+<td>ERP 조회, 메일 읽기</td>
+</tr>
+</tbody></table>
+<h2>10. 가드레일·안전</h2>
+<ul>
+<li>[AI 제안] <a>자세히</a> 승인 없이 지급 금지</li>
+</ul>
+<h2>11. 예외 처리·에스컬레이션</h2>
+<table>
+<thead>
+<tr>
+<th>예외 상황</th>
+<th>처리</th>
+<th>에스컬레이션</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>서류 누락</td>
+<td>보완 요청</td>
+<td>구매 담당자</td>
+</tr>
+</tbody></table>
+<h2>12. 비기능 요구사항</h2>
+<ul>
+<li>[AI 제안] 처리 결과 감사 로그 보관</li>
+</ul>
+<h2>13. 평가·테스트</h2>
+<p><strong>성공 지표(KPI)</strong></p>
+<ul>
+<li>[AI 제안] 대조 정확도(목표안)</li>
+</ul>
+<p><strong>테스트 시나리오</strong></p>
+<ul>
+<li>[AI 제안] 금액 불일치 건 검출</li>
+</ul>
+<h2>14. 단계별 도입 계획</h2>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>내용</th>
+<th>다음 단계 조건</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>그림자 운영</td>
+<td>사람과 병행</td>
+<td>일치율 확인</td>
+</tr>
+</tbody></table>
+<h2>15. 리스크·미확인 사항(TBD)</h2>
+<ul>
+<li>[AI 제안] &#60;script&#62;alert(&#34;risk&#34;)&#60;/script&#62; 스캔 인식 오류</li>
+</ul>
+<p><strong>미확인 사항(TBD)</strong></p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>확인 질문</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>전결 한도</td>
+<td>전결 한도 표가 최신인가요?</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>부록. AI Agent 적합성 판정 요약</h2>
+<ul>
+<li>종합 판정: A. Agent 수행 가능 / 신뢰도 중간</li>
+<li>업무 단위 5개: A 5 · B 0 · C 0 · D 0 · 보류 0 (규칙 엔진 grading.v1)</li>
+<li>Hard-stop 단위 0개</li>
+<li>대표 등급 A. Agent 수행 가능: A 단위 비율 1.00 ≥ 0.75, B·D 단위 없음</li>
+<li>미확인 기준 0/40 (0%), 추정 40/40 → 신뢰도 중간</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>업무 단위</th>
+<th>판단 유형</th>
+<th>단위 등급</th>
+<th>판정</th>
+<th>Hard-stop</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>3개 판매 시스템에서 주간 실적 CSV 내려받기</td>
+<td>단순 처리</td>
+<td>A</td>
+<td>Agent 수행</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>상품 코드 매핑표로 코드 맞추기</td>
+<td>규칙 기반 판단</td>
+<td>A</td>
+<td>Agent 수행</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>세 파일 병합·주간 실적표 작성</td>
+<td>단순 처리</td>
+<td>A</td>
+<td>Agent 수행</td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>사내 대시보드에 실적표 게시</td>
+<td>단순 처리</td>
+<td>A</td>
+<td>Agent 수행</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>매핑표에 없는 신규 코드 예외 알림</td>
+<td>규칙 기반 판단</td>
+<td>A</td>
+<td>Agent 수행</td>
+<td></td>
+</tr>
+</tbody></table>
+
+</main>
+</body>
+</html>

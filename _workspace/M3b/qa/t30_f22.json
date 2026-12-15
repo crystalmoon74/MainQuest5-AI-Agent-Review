@@ -1,0 +1,24 @@
+{
+ "textarea_value_codes": {
+  "hasNUL": false,
+  "hasBEL": false,
+  "tail": "시험두번째 메모 제어문자 시험"
+ },
+ "save_input_reqs": [
+  {
+   "keys": [
+    "p_project_id",
+    "p_task_name",
+    "p_payload"
+   ],
+   "pkeys": [
+    "problem",
+    "goal"
+   ],
+   "doc_ids_present": false,
+   "nul_escape_in_raw": false,
+   "bel_escape_in_raw": false,
+   "goal_tail": "시험두번째 메모 제어문자 시험"
+  }
+ ]
+}

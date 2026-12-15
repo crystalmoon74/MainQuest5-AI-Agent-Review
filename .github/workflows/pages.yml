@@ -1,0 +1,41 @@
+# GitHub Pages 배포 (M6). web/ 만 배포한다.
+# 공개값(Supabase URL·anon 키)은 저장소 Variables(SUPABASE_URL, SUPABASE_ANON_KEY)에서 배포 때만 넣는다.
+# service_role·DB 비밀번호·LLM 키는 여기 넣지 않는다(SEC-01).
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inject public config and narrow CSP
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_URL" && test -n "$SUPABASE_ANON_KEY"
+          case "$SUPABASE_ANON_KEY" in sb_secret_*) echo "secret key refused"; exit 1;; esac
+          HOST="${SUPABASE_URL#https://}"; HOST="${HOST%%/*}"
+          sed -i "s#https://YOUR-PROJECT-REF.supabase.co#https://${HOST}#; s#YOUR-SUPABASE-ANON-KEY#${SUPABASE_ANON_KEY}#" web/config.js
+          sed -i "s#https://\*\.supabase\.co wss://\*\.supabase\.co#https://${HOST} wss://${HOST}#" web/index.html
+          grep -q "${HOST}" web/config.js && grep -q "connect-src 'self' https://${HOST}" web/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4

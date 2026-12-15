@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[M3b-2 QA] 주간 판매 실적 데이터 취합 및 사내 대시보드 갱신 PRD v1</title>
+<style>
+:root{--bg:#faf9f7;--surface:#fff;--border:#e7e5e0;--text:#1f1e1c;--muted:#6b6862;--accent:#c96442}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Pretendard",system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+main{max-width:860px;margin:32px auto;padding:32px 40px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+header{border-bottom:1px solid var(--border);margin-bottom:24px;padding-bottom:12px}
+header h1{margin:0 0 4px;font-size:1.6rem}
+header p{margin:0;color:var(--muted);font-size:.9rem}
+h1,h2,h3,h4{line-height:1.35;margin:1.6em 0 .6em}
+h2{border-bottom:1px solid var(--border);padding-bottom:4px}
+a{color:var(--accent);word-break:break-all}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95rem}
+th,td{border:1px solid var(--border);padding:6px 10px;vertical-align:top;text-align:left}
+th{background:#f6e7e1}
+code{background:#f3f1ed;padding:1px 4px;border-radius:4px;font-size:.92em}
+pre{background:#f3f1ed;padding:12px;border-radius:8px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:4px 16px;border-left:4px solid var(--border);color:var(--muted)}
+@media print{body{background:#fff}main{border:0;margin:0;max-width:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>[M3b-2 QA] 주간 판매 실적 데이터 취합 및 사내 대시보드 갱신 PRD v1</h1><p>등급 A. Agent 수행 가능 · 자율 수행 Agent PRD</p><p>추천 패턴: 파이프라인 (순차 처리)</p><p>승인 ③ 2026-12-15 08:17 · 필수 섹션 15/15</p></header>
+<h1>주간 판매 실적 데이터 취합 및 사내 대시보드 갱신 Agent PRD 초안</h1>
+<blockquote>
+<p>자율 수행 Agent PRD · 판정 A. Agent 수행 가능 (신뢰도 높음)
+AI가 생성한 PRD 초안입니다. 개발 착수 전 사람의 검토가 필요합니다. 출처 표시: [입력 근거] [참고 문서] [AI 제안] [TBD]
+원 요청: [M3b-2 QA] 주간 판매 실적 데이터 취합 및 사내 대시보드 갱신</p>
+</blockquote>
+<p><strong>주간 판매 실적 자동화 Agent</strong> - 온라인몰, POS, 도매 주문 시스템의 판매 실적 데이터를 자동으로 취합·매핑하고 대시보드를 갱신하여 주간 업무 시간을 단축하는 자율 수행 Agent</p>
+<h2>1. 개요</h2>
+<ul>
+<li>목적: 매주 월요일 수행하는 온라인몰, POS, 도매 주문 시스템의 판매 실적 데이터 취합 및 사내 대시보드 갱신 과정을 자동화하여 휴먼 에러를 방지하고 작업 시간을 30분 이내로 단축하는 것</li>
+<li>배경: 영업지원팀 담당자 1명이 매주 월요일 세 곳의 시스템에서 판매 실적 CSV를 내려받아 엑셀 매핑표로 코드를 맞추고 주간 실적표를 만들어 대시보드에 올리는 수작업을 수행 중임. 매주 3<del>4시간이 소요되며, 매핑표에 없는 신규 상품 코드가 섞이면 합계 오류로 월 1</del>2회 재작업이 발생함</li>
+</ul>
+<p><strong>기대 효과</strong></p>
+<ul>
+<li>[입력 근거] 주간 판매 실적 취합 및 대시보드 갱신에 소요되는 작업 시간을 30분 이내로 단축 (입력 근거)</li>
+<li>[AI 제안] 신규 상품 코드 누락 및 매핑 오류로 인한 월 1~2회 재작업 방지 (입력 근거)</li>
+<li>[참고 문서] 대시보드 게시 전 원본 데이터 합계 검증을 통한 데이터 정합성 확보 (참고 문서)</li>
+</ul>
+<h2>2. 범위</h2>
+<p><strong>In scope</strong></p>
+<ul>
+<li>[입력 근거] 온라인몰, POS, 도매 주문 시스템 API를 통한 지난주 판매 실적 CSV 자동 다운로드</li>
+<li>[입력 근거] 상품 코드 매핑표를 이용한 데이터 형식 통일 및 통합</li>
+<li>[입력 근거] 정해진 서식의 주간 실적표 생성 및 사내 대시보드 업로드</li>
+<li>[참고 문서] 매핑표에 없는 신규 상품 코드 별도 분리 및 담당자 알림</li>
+<li>[참고 문서] 원본 CSV 합계와 생성된 실적표 합계 일치 여부 자동 검증</li>
+</ul>
+<p><strong>Out of scope</strong></p>
+<ul>
+<li>[AI 제안] 신규 상품 코드에 대한 사내 매핑표 자동 업데이트 (사람 또는 상품기획팀 수행)</li>
+<li>[AI 제안] 판매 실적 데이터에 대한 심층 분석 및 비즈니스 인사이트 도출</li>
+</ul>
+<h2>3. 사용자·이해관계자</h2>
+<table>
+<thead>
+<tr>
+<th>역할</th>
+<th>책임</th>
+<th>출처</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>영업지원팀 담당자</td>
+<td>Agent 수행 결과 확인, 신규 상품 코드 처리 및 대시보드 최종 게시 승인</td>
+<td>입력 근거</td>
+</tr>
+<tr>
+<td>상품기획팀</td>
+<td>매핑표에 없는 신규 상품 코드 확인 및 매핑표 갱신</td>
+<td>참고 문서</td>
+</tr>
+<tr>
+<td>개발팀</td>
+<td>Agent 아키텍처 구축, API 연동 및 예외 상황 모니터링</td>
+<td>AI 제안</td>
+</tr>
+</tbody></table>
+<h2>4. 역할 분담</h2>
+<table>
+<thead>
+<tr>
+<th>작업</th>
+<th>주체</th>
+<th>Agent(AI)</th>
+<th>사람</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>판매 실적 CSV 데이터 다운로드</td>
+<td>Agent 수행</td>
+<td>온라인몰, POS, 도매 주문 시스템 API 호출 및 CSV 파일 다운로드</td>
+<td>-</td>
+</tr>
+<tr>
+<td>상품 코드 매핑 및 데이터 통합</td>
+<td>Agent 수행</td>
+<td>매핑표 기반 상품 코드 표준화 및 데이터 통합, 신규 코드 식별</td>
+<td>-</td>
+</tr>
+<tr>
+<td>주간 실적표 작성 및 대시보드 갱신</td>
+<td>Agent 준비 + 사람 결정</td>
+<td>정해진 서식에 따른 실적표 생성, 합계 검증 및 대시보드 업로드 준비</td>
+<td>신규 상품 코드 확인, 합계 검증 결과 확인 후 최종 대시보드 게시 승인</td>
+</tr>
+</tbody></table>
+<p><strong>승인 게이트</strong></p>
+<table>
+<thead>
+<tr>
+<th>게이트</th>
+<th>승인자</th>
+<th>시점</th>
+<th>승인 대상</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>대시보드 최종 게시 승인</td>
+<td>영업지원팀 담당자</td>
+<td>매주 월요일 정오 전, 대시보드 업로드 직전</td>
+<td>생성된 주간 실적표, 합계 검증 결과, 신규 상품 코드 목록</td>
+</tr>
+</tbody></table>
+<h2>5. To-Be 업무 흐름</h2>
+<ol start="0">
+<li><strong>시스템</strong> - 매주 월요일 정해진 시간에 Agent 자동 실행 트리거</li>
+<li><strong>Agent</strong> - 온라인몰, POS, 도매 주문 시스템에서 판매 실적 CSV 다운로드</li>
+<li><strong>Agent</strong> - 상품 코드 매핑표를 통한 데이터 정제 및 통합</li>
+<li><strong>Agent</strong> - 원본 CSV 합계와 통합 데이터 합계 일치 여부 검증 및 신규 코드 식별</li>
+<li><strong>Agent</strong> - 주간 실적표 초안 생성 및 담당자 검토 알림 전송 (사람 확인)</li>
+<li><strong>사람</strong> - 담당자가 실적표, 합계 검증 결과, 신규 상품 코드를 확인하고 게시 승인 (사람 확인)</li>
+<li><strong>Agent</strong> - 사내 대시보드 갱신 완료 및 결과 리포트 전송</li>
+</ol>
+<h2>6. 기능 요구사항</h2>
+<h3>FR-01 판매 실적 데이터 자동 다운로드 (Must) [입력 근거]</h3>
+<p>온라인몰, POS, 도매 주문 시스템의 API를 연동하여 지난주 판매 실적 CSV 파일을 자동으로 다운로드한다.</p>
+<p>수용 기준:</p>
+<ul>
+<li> 세 시스템에서 오류 없이 CSV 파일 다운로드가 완료되어야 한다.</li>
+<li> 다운로드 실패 시 재시도 로직이 동작해야 한다.</li>
+</ul>
+<h3>FR-02 상품 코드 매핑 및 통합 (Must) [입력 근거]</h3>
+<p>사내 매핑표를 참조하여 서로 다른 시스템의 상품 코드 형식을 통일하고 하나의 데이터로 병합한다.</p>
+<p>수용 기준:</p>
+<ul>
+<li> 매핑표 기준에 따라 상품 코드가 정상적으로 변환되어야 한다.</li>
+<li> 데이터 병합 과정에서 누락 데이터가 발생하지 않아야 한다.</li>
+</ul>
+<h3>FR-03 신규 상품 코드 식별 및 분리 (Must) [참고 문서]</h3>
+<p>매핑표에 존재하지 않는 신규 상품 코드가 발견될 경우, 별도의 목록으로 분리하여 담당자에게 알린다.</p>
+<p>수용 기준:</p>
+<ul>
+<li> 미등록 코드가 정확히 식별되어 별도 리스트로 추출되어야 한다.</li>
+<li> 담당자 알림에 신규 코드 목록이 포함되어야 한다.</li>
+</ul>
+<h3>FR-04 데이터 합계 검증 (Must) [참고 문서]</h3>
+<p>게시 전 원본 CSV 파일들의 총합과 통합된 주간 실적표의 합계가 일치하는지 자동으로 대조한다.</p>
+<p>수용 기준:</p>
+<ul>
+<li> 원본 합계와 실적표 합계가 일치하는지 검증 로직이 수행되어야 한다.</li>
+<li> 불일치 발생 시 대시보드 게시를 중단하고 담당자에게 즉시 경고를 전달해야 한다.</li>
+</ul>
+<h3>FR-05 주간 실적표 서식 생성 및 대시보드 업로드 (Must) [입력 근거]</h3>
+<p>정해진 서식에 맞춰 주간 실적표 파일을 생성하고, 담당자 승인 후 사내 대시보드에 업로드한다.</p>
+<p>수용 기준:</p>
+<ul>
+<li> 규정된 서식 가이드에 부합하는 실적표 문서가 생성되어야 한다.</li>
+<li> 담당자의 승인 완료 후 대시보드 갱신이 정상 처리되어야 한다.</li>
+</ul>
+<h2>7. 도구·연동</h2>
+<table>
+<thead>
+<tr>
+<th>도구·연동</th>
+<th>용도</th>
+<th>권한</th>
+<th>출처</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>온라인몰 API 연동 도구</td>
+<td>온라인몰 판매 실적 CSV 데이터 다운로드</td>
+<td>읽기</td>
+<td>입력 근거</td>
+</tr>
+<tr>
+<td>POS 시스템 API 연동 도구</td>
+<td>오프라인 매장 POS 판매 실적 CSV 데이터 다운로드</td>
+<td>읽기</td>
+<td>입력 근거</td>
+</tr>
+<tr>
+<td>도매 주문 시스템 API 연동 도구</td>
+<td>도매 주문 시스템 판매 실적 CSV 데이터 다운로드</td>
+<td>읽기</td>
+<td>입력 근거</td>
+</tr>
+<tr>
+<td>상품 코드 매핑 DB/파일</td>
+<td>시스템별 상품 코드 표준화 매핑 정보 조회</td>
+<td>읽기</td>
+<td>입력 근거</td>
+</tr>
+<tr>
+<td>사내 대시보드 연동 API</td>
+<td>주간 실적표 업로드 및 대시보드 갱신</td>
+<td>쓰기</td>
+<td>입력 근거</td>
+</tr>
+</tbody></table>
+<h2>8. 데이터 요구사항</h2>
+<table>
+<thead>
+<tr>
+<th>데이터</th>
+<th>방향</th>
+<th>형식</th>
+<th>민감정보</th>
+<th>보관</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>시스템별 판매 실적 CSV</td>
+<td>입력</td>
+<td>CSV</td>
+<td>아니오</td>
+<td>30일</td>
+</tr>
+<tr>
+<td>상품 코드 매핑표</td>
+<td>입력</td>
+<td>Excel / DB</td>
+<td>아니오</td>
+<td>영구 (버전 관리)</td>
+</tr>
+<tr>
+<td>주간 실적표</td>
+<td>출력</td>
+<td>Excel / 대시보드 포맷</td>
+<td>아니오</td>
+<td>1년</td>
+</tr>
+</tbody></table>
+<h2>9. 권장 Agent 구성</h2>
+<ul>
+<li>구성: 단일 Agent 구조에 데이터 처리 및 검증 모듈을 결합한 파이프라인 형태</li>
+<li>오케스트레이션 패턴: 파이프라인 (<code>pipeline</code>) - 정해진 순서로 단계를 차례로 처리하고 앞 단계 결과를 다음 단계로 넘긴다</li>
+<li>패턴 선택 근거: 데이터 다운로드 -&#62; 코드 매핑 및 통합 -&#62; 합계 검증 및 신규 코드 식별 -&#62; 사람 승인 -&#62; 대시보드 업로드로 이뤄지는 단계적이고 순차적인 흐름에 가장 적합함.</li>
+<li>데이터 전달: 매주 월요일 정해진 시간에 트리거가 작동하여 3개 시스템에서 CSV를 다운로드하고, 매핑표를 이용해 병합 및 정제 작업을 거친 뒤 합계 검증을 수행함. 검증 결과와 생성된 실적표 초안을 영업지원팀 담당자에게 전달하여 승인을 받은 후 대시보드에 업로드함.</li>
+<li>모델: Gemini Flash 계열 또는 Claude 3.5 Sonnet (권장안)</li>
+<li>프레임워크: Google ADK 또는 LangChain (권장안)</li>
+<li>메모리·상태: 각 주차별 실행 로그 및 임시 다운로드 파일 상태를 세션 메모리로 유지</li>
+<li>근거: 정형화된 데이터 파이프라인 작업이므로 단일 Agent로 안정적으로 처리할 수 있으며, 복잡한 다중 에이전트 구조보다 유지보수가 용이함</li>
+<li>(권장안이며 개발팀이 확정)</li>
+</ul>
+<p><strong>에이전트 역할·스킬</strong></p>
+<table>
+<thead>
+<tr>
+<th>에이전트</th>
+<th>역할</th>
+<th>스킬·도구</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>주간 실적 처리 Agent</td>
+<td>데이터 다운로드부터 매핑, 합계 검증, 실적표 생성 및 업로드 대기까지의 전체 파이프라인을 순차적으로 수행</td>
+<td>온라인몰 API 연동 도구, POS 시스템 API 연동 도구, 도매 주문 시스템 API 연동 도구, 상품 코드 매핑 DB/파일, 사내 대시보드 연동 API</td>
+</tr>
+</tbody></table>
+<h2>10. 가드레일·안전</h2>
+<ul>
+<li>[참고 문서] Agent는 승인 없이 임의로 사내 대시보드를 최종 갱신할 수 없으며, 반드시 담당자의 승인 단계를 거쳐야 한다 (참고 문서)</li>
+<li>[참고 문서] 원본 CSV 합계와 실적표 합계가 불일치할 경우 대시보드 업로드를 자동 차단하고 담당자에게 경고한다 (참고 문서)</li>
+<li>[AI 제안] 모든 API 호출 기록 및 파일 처리 로그는 3개월 이상 감사 로그로 보관한다 (AI 제안)</li>
+</ul>
+<h2>11. 예외 처리·에스컬레이션</h2>
+<table>
+<thead>
+<tr>
+<th>예외 상황</th>
+<th>처리</th>
+<th>에스컬레이션</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>시스템 API 연결 실패 또는 타임아웃 발생</td>
+<td>5분 간격으로 총 3회 자동 재시도 수행 후 실패 시 담당자에게 알림 발송</td>
+<td>영업지원팀 담당자 및 개발팀</td>
+</tr>
+<tr>
+<td>원본 CSV 합계와 통합 실적표 합계 불일치</td>
+<td>대시보드 업로드 프로세스 즉시 중단 및 불일치 안내 리포트 생성</td>
+<td>영업지원팀 담당자</td>
+</tr>
+<tr>
+<td>매핑표에 없는 신규 상품 코드 발견</td>
+<td>신규 상품 코드 목록을 별도 추출하여 담당자 검토 요청에 포함</td>
+<td>영업지원팀 담당자 및 상품기획팀</td>
+</tr>
+</tbody></table>
+<h2>12. 비기능 요구사항</h2>
+<ul>
+<li>[입력 근거] 전체 데이터 취합 및 실적표 초안 생성 프로세스는 30분 이내에 완료되어야 한다 (입력 근거)</li>
+<li>[참고 문서] 사내 대시보드 업로드는 매주 월요일 정오 전에 완료할 수 있도록 실행 시간을 보장해야 한다 (참고 문서)</li>
+<li>[AI 제안] 시스템 API 장애 발생 시 최대 3회 자동 재시도 후 담당자에게 에스컬레이션해야 한다 (AI 제안)</li>
+</ul>
+<h2>13. 평가·테스트</h2>
+<p><strong>성공 지표(KPI)</strong></p>
+<ul>
+<li>[AI 제안] 주간 실적 취합 및 대시보드 갱신 소요 시간 30분 이내 달성 (목표안)</li>
+<li>[AI 제안] 신규 상품 코드 누락으로 인한 재작업 발생률 월 0회 수렴 (목표안)</li>
+<li>[AI 제안] 데이터 합계 검증 정확도 100% (목표안)</li>
+</ul>
+<p><strong>테스트 시나리오</strong></p>
+<ul>
+<li>[AI 제안] 정상 데이터 입력 시 3개 시스템 연동, 매핑, 합계 검증, 대시보드 업로드까지의 전체 파이프라인 정상 수행 검증</li>
+<li>[AI 제안] 신규 상품 코드가 포함된 CSV 입력 시 미등록 코드 식별 및 별도 목록 추출 여부 검증</li>
+<li>[AI 제안] 합계 불일치 데이터 주입 시 대시보드 업로드 차단 및 경고 알림 발송 여부 검증</li>
+</ul>
+<h2>14. 단계별 도입 계획</h2>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>내용</th>
+<th>다음 단계 조건</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1단계: 그림자 운영 (Shadow Mode)</td>
+<td>Agent가 백그라운드에서 데이터를 취합하고 실적표를 생성하되, 실제 대시보드 업로드는 기존 담당자가 수동으로 수행하며 결과물 비교 검증</td>
+<td>4주 연속 Agent 생성 실적표와 담당자 수작업 결과물의 일치율 100% 달성</td>
+</tr>
+<tr>
+<td>2단계: 사람 검토형 운영</td>
+<td>Agent가 대시보드 업로드 직전까지 자동 수행 후 담당자의 승인을 받아 대시보드를 갱신하는 정식 운영 전환</td>
+<td>2개월간 치명적 오류 없이 안정적으로 30분 이내 작업 완료</td>
+</tr>
+<tr>
+<td>3단계: 자동화 범위 확대 및 최적화</td>
+<td>신규 상품 코드 자동 매핑 제안 기능 고도화 및 예외 처리 프로세스 간소화</td>
+<td>예외 상황 발생 시 처리 리드타임 단축 및 사용자 만족도 향상</td>
+</tr>
+</tbody></table>
+<h2>15. 리스크·미확인 사항(TBD)</h2>
+<ul>
+<li>[참고 문서] 온라인몰, POS, 도매 주문 시스템의 API 규격 변경 시 데이터 다운로드 오류 발생 가능 (평가서)</li>
+<li>[참고 문서] 매핑표 업데이트가 지연될 경우 신규 상품 코드 누락 빈도가 증가하여 데이터 정합성이 저하될 위험 (평가서)</li>
+</ul>
+<p><strong>미확인 사항(TBD)</strong></p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>확인 질문</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>상품 코드 매핑표 관리 주기 및 부서</td>
+<td>상품 코드 매핑표는 현재 어떤 주기로, 어느 부서에서 관리하고 있나요?</td>
+</tr>
+<tr>
+<td>시스템 API 인증 및 보안 규정</td>
+<td>세 시스템의 API 연동 시 인증 정보 관리 방식(토큰 방식, IP 색 등)과 별도의 보안 규정이 있나요?</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>부록. AI Agent 적합성 판정 요약</h2>
+<ul>
+<li>종합 판정: A. Agent 수행 가능 / 신뢰도 높음</li>
+<li>업무 단위 3개: A 3 · B 0 · C 0 · D 0 · 보류 0 (규칙 엔진 grading.v1)</li>
+<li>Hard-stop 단위 0개</li>
+<li>대표 등급 A. Agent 수행 가능: A 단위 비율 1.00 ≥ 0.75, B·D 단위 없음</li>
+<li>미확인 기준 0/24 (0%), 추정 0/24 → 신뢰도 높음</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>업무 단위</th>
+<th>판단 유형</th>
+<th>단위 등급</th>
+<th>판정</th>
+<th>Hard-stop</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>판매 실적 CSV 데이터 다운로드</td>
+<td>단순 처리</td>
+<td>A</td>
+<td>Agent 수행</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>상품 코드 매핑 및 데이터 통합</td>
+<td>규칙 기반 판단</td>
+<td>A</td>
+<td>Agent 수행</td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>주간 실적표 작성 및 대시보드 갱신</td>
+<td>규칙 기반 판단</td>
+<td>A</td>
+<td>Agent 준비 + 사람 결정</td>
+<td></td>
+</tr>
+</tbody></table>
+
+</main>
+</body>
+</html>

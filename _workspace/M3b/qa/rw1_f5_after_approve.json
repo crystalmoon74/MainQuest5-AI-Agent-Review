@@ -1,0 +1,13 @@
+{
+ "after_next": "다음 단계\nAI Agent 전환보다 프로세스·제도 개선을 먼저 검토하세요(아래 대안 참고).\nD 판정이 승인으로 확정되면 이 작업은 종료(부적합)되고 PRD 단계는 열리지 않습니다.\n판정 승인 전이라면 등급·점수를 조정하고 사유(10자 이상)를 남길 수 있습니다. 승인 뒤에 다시 판단하려면 STEP 1 입력을 고쳐 분석·판정을 다시 실행하세요.\n업무 단위별 점수\n1. 징계 심의 대상자 면담\n단위 등급\nD\n평균 1.14\n미확인 1\nHard-stop (키워드)\n\n판정: 사람 수행 — 당사자의 감정과 입장을 살피며 대면 면담을 진행해야 ",
+ "old": false,
+ "sidebar": [
+  "✓ STEP 1 업무 입력 , 완료 | aria-disabled=null | cur=null",
+  "✓ STEP 2 업무 분석 , 완료 | aria-disabled=null | cur=null",
+  "✓ STEP 3 적합성 판정 , 완료 | aria-disabled=null | cur=null",
+  "🔒 STEP 4 PRD 생성 , 잠김 — 판정 등급이 D 또는 보류라 PRD를 만들지 않습니다. | aria-disabled=true | cur=null",
+  "✓ STEP 5 결과·내보내기 , 완료 | aria-disabled=null | cur=step"
+ ],
+ "s5": "판정\nD D. 사람 수행 유지\n판정 버전\nv1 · 승인 2026-12-15 08:38\n부적합(D·보류) 작업은 PRD를 만들지 않습니다. 부적합 리포트만 내려받을 수 있습니다.\n부적합 리포트 Markdown 내려받기",
+ "s4": "STEP 4\n\n🔒 PRD 생성 — 잠겨 있습니다\n판정 등급이 D 또는 보류라 PRD를 만들지 않습니다.\nSTEP 3 적합성 판정(으)로 가기"
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "score_suitability.input.json",
+  "title": "score_suitability 입력(해석된 값)",
+  "description": "PRD §6.2 {analysis} + C30 판정 입력 범위. plan args는 {}이고 루프가 채운다: 마스킹된 입력·답변(state.inputs), 승인된 analysis payload(최신 승인 버전), 불러와 마스킹한 참고문서(합계 30,000자까지 — 넘으면 문서 순서대로 자르고 observe에 truncated 표시, 합계 검사는 코드). masked=true가 아니면 도구가 거부한다(not_masked). analysis는 저장 때 analysis.payload.json으로 검증된 값이라 여기서는 객체 형식만 본다.",
+  "x-gemini": {
+    "mode": "n/a",
+    "note": "LLM 출력이 아니다(서버 함수 입력). 변환 필요 없음"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_name",
+    "problem",
+    "goal",
+    "answers",
+    "analysis",
+    "doc_texts",
+    "masked"
+  ],
+  "properties": {
+    "task_name": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "problem": { "type": "string", "minLength": 1, "maxLength": 20000 },
+    "goal": { "type": ["string", "null"], "maxLength": 5000 },
+    "answers": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question_id", "question", "answer"],
+        "properties": {
+          "question_id": { "type": "string", "minLength": 1, "maxLength": 20 },
+          "question": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "answer": { "type": "string", "minLength": 1, "maxLength": 2000 }
+        }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "description": "승인된 analysis payload(analysis.payload.json). 프롬프트에는 summary·task_purpose·as_is·problems·goals·expected_effects·reference_findings·unconfirmed만 JSON으로 넣는다(questions·tags·analysis_basis 제외)"
+    },
+    "doc_texts": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 5,
+      "description": "마스킹된 참고문서(추출 실패 문서 제외). 합계 30,000자 상한은 코드 검사(C30)",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["doc_id", "file_name", "type_tag", "text"],
+        "properties": {
+          "doc_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+          "file_name": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "type_tag": { "type": "string", "enum": ["sop", "policy", "manual", "other"] },
+          "text": { "type": "string", "minLength": 1, "maxLength": 30000 }
+        }
+      }
+    },
+    "masked": { "type": "boolean", "const": true }
+  }
+}

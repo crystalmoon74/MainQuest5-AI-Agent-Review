@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "generate_prd.input.json",
+  "title": "generate_prd 입력(해석된 값)",
+  "description": "PRD §6.2 {analysis, assessment, pattern?} + 입력. plan args는 {pattern?}이고 루프가 채운다: 마스킹된 입력·답변, 승인된 analysis·assessment payload(최신 승인 버전), 참고문서 이름 목록(본문 없음 — C30, 문서 근거는 analysis.reference_findings로). grade는 승인된 assessment.grade이며 A/B/C가 아니면 도구가 거부한다(grade_not_eligible, PRD-01). mode=fill은 같은 도구 안의 보완 요청 1회(PRD-03)에서 쓰는 값으로, missing_keys에 빠진 최상위 키를 담는다. masked=true가 아니면 거부(not_masked).",
+  "x-gemini": {
+    "mode": "n/a",
+    "note": "LLM 출력이 아니다(서버 함수 입력). 변환 필요 없음"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_name",
+    "problem",
+    "goal",
+    "answers",
+    "grade",
+    "grade_label",
+    "prd_type",
+    "prd_focus",
+    "analysis",
+    "assessment",
+    "doc_names",
+    "pattern_hint",
+    "mode",
+    "missing_keys",
+    "masked"
+  ],
+  "properties": {
+    "task_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "problem": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "goal": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 5000
+    },
+    "answers": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question_id",
+          "question",
+          "answer"
+        ],
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "grade": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "승인된 assessment.grade(사람 조정 반영)"
+    },
+    "grade_label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "grading_rules.grade_labels[grade]"
+    },
+    "prd_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "grading_rules.grades[grade].prd"
+    },
+    "prd_focus": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "grading_rules.grades[grade].prd_focus"
+    },
+    "analysis": {
+      "type": "object",
+      "description": "승인된 analysis payload. 프롬프트에는 summary·task_purpose·as_is·problems·goals·expected_effects·reference_findings·unconfirmed만"
+    },
+    "assessment": {
+      "type": "object",
+      "description": "승인된 assessment payload. 프롬프트에는 grade·confidence·agent_name·units(no,name,decision_type,actor,systems,verdict,unit_grade,hard_stop,hard_stop_reason)·hitl_points·risks·preconditions·alternatives·expected_benefit·questions·adjustment(있으면 to_grade·reason 제외 — 사유 원문은 보내지 않음)만. report_md·rule_log·metrics 제외"
+    },
+    "doc_names": {
+      "type": "array",
+      "maxItems": 5,
+      "description": "STEP 2 분석에 쓰인 참고문서 이름(살아 있는 문서). 비어 있으면 출처 참고 문서 금지",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "pattern_hint": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generate_verify",
+        "supervisor",
+        "hierarchical_delegation",
+        null
+      ],
+      "description": "plan args.pattern(선택). 힌트일 뿐 PRD 작성 LLM이 업무에 맞지 않으면 바꾼다"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "full",
+        "fill"
+      ]
+    },
+    "missing_keys": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "mode=fill일 때 다시 요청할 최상위 키(prd_sections.json sections[].key 경로의 최상위 이름). mode=full이면 빈 배열",
+      "items": {
+        "type": "string",
+        "enum": [
+          "title",
+          "agent_name",
+          "one_liner",
+          "overview",
+          "scope",
+          "stakeholders",
+          "role_split",
+          "approval_gates",
+          "to_be_flow",
+          "functional_requirements",
+          "tools",
+          "data",
+          "architecture",
+          "guardrails",
+          "exceptions",
+          "nfr",
+          "evaluation",
+          "rollout",
+          "risks",
+          "tbd"
+        ]
+      }
+    },
+    "masked": {
+      "type": "boolean",
+      "const": true
+    }
+  }
+}

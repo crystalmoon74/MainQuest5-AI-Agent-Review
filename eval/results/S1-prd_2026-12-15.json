@@ -1,0 +1,142 @@
+{
+  "tool": "eval/run_eval.mjs",
+  "kind": "prd",
+  "setting": "S1",
+  "setting_desc": "활성 \"Gemini API\" + 참고문서",
+  "expected_model": "gemini-3.5-flash-lite",
+  "docs": true,
+  "created_at": "2026-12-15T05:38:40.184Z",
+  "sessions": [
+    {
+      "started_at": "2026-12-15T05:38:40.421Z",
+      "account": "A",
+      "cases": [
+        "case-01",
+        "case-03"
+      ],
+      "stop_reason": null,
+      "ended_at": "2026-12-15T05:39:22.352Z"
+    }
+  ],
+  "cases": [
+    {
+      "case": "case-01",
+      "title": "명확한 A — 주간 판매 실적 취합·사내 대시보드 갱신",
+      "source_file": "eval/results/S1_2026-12-15.json",
+      "project_id": "d0e0fcd8-33eb-4083-8088-8f565b00a38d",
+      "grade": "A",
+      "started_at": "2026-12-15T05:38:40.424Z",
+      "stages": {
+        "prd": {
+          "ok": true,
+          "attempts": [
+            {
+              "attempt": 1,
+              "run_id": "e3aa27bf-bba8-4df2-bd56-dd2e4f7ea097",
+              "status": "awaiting_approval",
+              "error_code": null,
+              "model": "gemini-3.5-flash-lite",
+              "prompt_version": "plan.v2+prd.v1",
+              "iteration": 1,
+              "tokens_in": 6026,
+              "tokens_out": 4071,
+              "seconds": 14.6
+            }
+          ],
+          "final": {
+            "attempt": 1,
+            "run_id": "e3aa27bf-bba8-4df2-bd56-dd2e4f7ea097",
+            "status": "awaiting_approval",
+            "error_code": null,
+            "model": "gemini-3.5-flash-lite",
+            "prompt_version": "plan.v2+prd.v1",
+            "iteration": 1,
+            "tokens_in": 6026,
+            "tokens_out": 4071,
+            "seconds": 14.6
+          }
+        }
+      },
+      "runs": 1,
+      "failed_runs": 0,
+      "tokens_in": 6026,
+      "tokens_out": 4071,
+      "seconds": 14.6,
+      "iterations": 1,
+      "run_ids": [
+        "e3aa27bf-bba8-4df2-bd56-dd2e4f7ea097"
+      ],
+      "llm_calls": 2,
+      "outcome": "ok",
+      "sections_total": 15,
+      "sections_present": 15,
+      "valid": true,
+      "missing": [],
+      "auto_filled": false,
+      "pattern": "pipeline",
+      "prompt_version": "plan.v2+prd.v1",
+      "model": "gemini-3.5-flash-lite",
+      "finished_at": "2026-12-15T05:38:56.676Z"
+    },
+    {
+      "case": "case-03",
+      "title": "참고문서 있는 B — 협력사 대금 지급 요청 서류 검토",
+      "source_file": "eval/results/S1_2026-12-15.json",
+      "project_id": "4cfbaf09-0349-4fd3-87f2-b5a1492a9f71",
+      "grade": "B",
+      "started_at": "2026-12-15T05:38:56.694Z",
+      "stages": {
+        "prd": {
+          "ok": true,
+          "attempts": [
+            {
+              "attempt": 1,
+              "run_id": "b8818f67-6336-40d2-89e1-a61e961c5909",
+              "status": "awaiting_approval",
+              "error_code": null,
+              "model": "gemini-3.5-flash-lite",
+              "prompt_version": "plan.v2+prd.v1",
+              "iteration": 3,
+              "tokens_in": 9544,
+              "tokens_out": 5031,
+              "seconds": 24.3
+            }
+          ],
+          "final": {
+            "attempt": 1,
+            "run_id": "b8818f67-6336-40d2-89e1-a61e961c5909",
+            "status": "awaiting_approval",
+            "error_code": null,
+            "model": "gemini-3.5-flash-lite",
+            "prompt_version": "plan.v2+prd.v1",
+            "iteration": 3,
+            "tokens_in": 9544,
+            "tokens_out": 5031,
+            "seconds": 24.3
+          }
+        }
+      },
+      "runs": 1,
+      "failed_runs": 0,
+      "tokens_in": 9544,
+      "tokens_out": 5031,
+      "seconds": 24.3,
+      "iterations": 3,
+      "run_ids": [
+        "b8818f67-6336-40d2-89e1-a61e961c5909"
+      ],
+      "llm_calls": 4,
+      "outcome": "ok",
+      "sections_total": 15,
+      "sections_present": 15,
+      "valid": true,
+      "missing": [],
+      "auto_filled": false,
+      "pattern": "pipeline",
+      "prompt_version": "plan.v2+prd.v1",
+      "model": "gemini-3.5-flash-lite",
+      "finished_at": "2026-12-15T05:39:22.350Z"
+    }
+  ],
+  "interrupted": []
+}

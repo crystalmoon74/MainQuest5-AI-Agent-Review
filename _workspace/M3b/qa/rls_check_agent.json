@@ -1,0 +1,71 @@
+{
+  "tool": "supabase/tests/rest/rls_check.mjs",
+  "run_at": "2026-12-14T14:21:18.647Z",
+  "target_host": "znvotlkytwqmigfeqwmi.supabase.co",
+  "mode": "agent",
+  "stage": "agent",
+  "ready": true,
+  "summary": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "id": "AC10-01",
+      "ac": "AC-10",
+      "desc": "'[M3b AC-10] 잘못된 모델' 활성 중 시작 -> 원래 활성 즉시 복구 -> run failed(model_not_found), 재시도 error 3행(attempt 1~3, max_attempts 3, \"재시도 n/3\") + 최종 error, runs.model = 잘못된 모델(LLM-06·10)",
+      "expected": "202 + failed/model_not_found + 재시도 3 + final 1 + model 일치 + 복구",
+      "actual": {
+        "activate": "200",
+        "start": {
+          "status": 202,
+          "model": "gemini-nonexistent-model"
+        },
+        "restored": true,
+        "run": {
+          "status": "failed",
+          "error_code": "model_not_found",
+          "error_message": "모델을 찾을 수 없어 3회 재시도 후 중단했습니다. 관리자에게 모델 설정 확인을 요청해 주세요.",
+          "model": "gemini-nonexistent-model"
+        },
+        "retry_rows": [
+          {
+            "attempt": 1,
+            "max_attempts": 3,
+            "http_status": 404,
+            "summary": "LLM 호출 실패(model_not_found) - 1초 뒤 재시도 1/3"
+          },
+          {
+            "attempt": 2,
+            "max_attempts": 3,
+            "http_status": 404,
+            "summary": "LLM 호출 실패(model_not_found) - 2초 뒤 재시도 2/3"
+          },
+          {
+            "attempt": 3,
+            "max_attempts": 3,
+            "http_status": 404,
+            "summary": "LLM 호출 실패(model_not_found) - 4초 뒤 재시도 3/3"
+          }
+        ],
+        "final": {
+          "error_code": "model_not_found",
+          "summary": "모델을 찾을 수 없어 3회 재시도 후 중단했습니다. 관리자에게 모델 설정 확인을 요청해 주세요."
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "AC10-CLEANUP",
+      "ac": "setup",
+      "desc": "원래 활성 설정 복구 확인",
+      "expected": "원래 활성 유지",
+      "actual": {
+        "active_is_original": true
+      },
+      "pass": true
+    }
+  ]
+}

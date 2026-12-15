@@ -1,0 +1,25 @@
+{
+ "answers_kept": [
+  ""
+ ],
+ "prev_answers": "지난 분석에서 답한 내용",
+ "approve_btn": {
+  "disabled": false
+ },
+ "dialog": "분석 결과를 승인할까요? (승인 ①)\n\n승인하면 STEP 3 적합성 판정이 열립니다.\n\n승인 후 STEP 1 입력이나 추가 질문 답변을 바꾸면 분석을 다시 실행하고 다시 승인해야 합니다.\n\n취소\n승인",
+ "after": [
+  "승인 ①을 완료했습니다. STEP 3 적합성 판정이 열렸습니다.",
+  "업무 입력을 AI가 분석해 AS-IS 프로세스, 문제점, 개선 목표를 정리합니다. 결과를 확인하고 승인 ①을 하면 STEP 3 적합성 판정이 열립니다.",
+  "승인",
+  "인사팀으로부터 사내 결재 시스템에서 팀장 승인 후 퇴사 확정 메일 수신",
+  "승인 절차",
+  "계정 비활성화 및 법인카드 정지 요청 시 별도의 사내 승인(결재) 절차가 있나요?"
+ ],
+ "sidebar": [
+  "✓ STEP 1 업무 입력 , 완료 | aria-disabled=null | cur=null",
+  "✓ STEP 2 업무 분석 , 완료 | aria-disabled=null | cur=step",
+  "● STEP 3 적합성 판정 , 진행 중 | aria-disabled=null | cur=null",
+  "🔒 STEP 4 PRD 생성 , 잠김 — 승인 ② (STEP 3 판정 결과 승인) 후 열립니다. | aria-disabled=true | cur=null",
+  "🔒 STEP 5 결과·내보내기 , 잠김 — 승인 ③ (STEP 4 PRD 확정) 후 열립니다. | aria-disabled=true | cur=null"
+ ]
+}

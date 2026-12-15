@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "analyze_task.input.json",
+  "title": "analyze_task 입력(해석된 값)",
+  "description": "PRD §6.2 {task_name, problem, goal?, doc_texts[]} + answers. plan args는 {}이고 루프가 state의 마스킹된 값으로 채운다. masked=true가 아니면 도구가 거부한다(unmasked_input). 문서 합계 100,000자는 스키마로 표현할 수 없어 코드가 검사.",
+  "x-gemini": {
+    "response_schema": "n/a",
+    "note": "LLM 출력이 아니다(서버 함수 입출력). 변환 필요 없음"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_name",
+    "problem",
+    "goal",
+    "answers",
+    "doc_texts",
+    "masked"
+  ],
+  "properties": {
+    "task_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "problem": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "goal": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 5000
+    },
+    "answers": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 10,
+      "description": "추가 질문 답변(input payload answers)",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question_id",
+          "question",
+          "answer"
+        ],
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "doc_texts": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 5,
+      "description": "마스킹된 참고문서(추출 실패 문서는 빠짐)",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "doc_id",
+          "file_name",
+          "type_tag",
+          "text"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "file_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "type_tag": {
+            "type": "string",
+            "enum": [
+              "sop",
+              "policy",
+              "manual",
+              "other"
+            ],
+            "description": "문서 유형 태그(documents.type_tag): SOP / 정책·규정 / 매뉴얼 / 기타"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000
+          }
+        }
+      }
+    },
+    "masked": {
+      "type": "boolean",
+      "const": true
+    }
+  }
+}

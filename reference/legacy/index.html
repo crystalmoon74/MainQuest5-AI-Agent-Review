@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 업무 분석 & AI Agent 전환 설계 Assistant</title>
+  <meta name="description" content="업무를 분석하고, 사람 대신 AI Agent가 수행할 수 있는지 판정하고, 가능하면 AI Agent 개발 PRD까지 생성합니다.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%23173e35'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='%23c2d8a2' font-family='sans-serif' font-weight='800'>AI</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="report.css?v=3">
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<aside>
+  <a class="brand" href="./"><span class="logo">AI</span><span>AI Business Improvement<br>&amp; Agent Design</span></a>
+  <div class="workspace">WORKSPACE</div>
+  <nav class="nav">
+    <a class="on" href="./"><span class="ic">◇</span>업무 분석 · Agent 설계</a>
+    <a href="https://github.com/crystalmoon74/AI-Business-Improvement-Agent-Design-Assistant" target="_blank" rel="noopener"><span class="ic">↗</span>GitHub</a>
+  </nav>
+  <p class="sidebar-note">무엇을 AI Agent에게<br>맡기고, 무엇을 사람이<br>책임질지 먼저 나눕니다.</p>
+  <div class="bottom">AX ASSISTANT<small>AI 업무 분석 &amp; AI Agent 전환 설계 Assistant</small></div>
+</aside>
+
+<main>
+  <header class="top">
+    <span>업무 혁신 / AI Agent 전환 설계</span>
+    <nav><a href="https://github.com/crystalmoon74/AI-Business-Improvement-Agent-Design-Assistant" target="_blank" rel="noopener">GitHub ↗</a></nav>
+  </header>
+
+  <section class="intro">
+    <div class="eyebrow">ANALYZE THE WORK. DECIDE WHAT AN AGENT CAN DO. SPEC IT.</div>
+    <h1>업무 분석에서<br>AI Agent 개발 PRD까지.</h1>
+    <p>지금 하는 일과 불편한 점을 적어 주세요. ① 업무를 분석하고, ② 사람 대신 AI Agent가 할 수 있는지 단위 작업별로 판정하고,
+      ③ 가능하면 AI Agent 개발 PRD 초안까지 만듭니다.</p>
+    <ol class="flow3"><li><b>01</b>업무 분석<small>AS-IS · 문제점 · 누락 정보</small></li><li><b>02</b>AI Agent 적합성 판정<small>C1~C8 · Hard-stop · A~D/보류</small></li><li><b>03</b>AI Agent 개발 PRD<small>15개 섹션 · Markdown/HTML</small></li></ol>
+  </section>
+
+  <div class="notice"><span>ⓘ</span><div>가상 또는 익명화된 업무 사례만 입력해 주세요.
+    <small>AI 분석·판정·PRD는 검토용 초안이며, AI Agent 도입 여부는 사람이 최종 결정합니다. Gemini 무료 티어는 입력이 Google 제품 개선에 활용될 수 있습니다.</small></div></div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="section-head"><div><span class="step">01</span><h2>업무 요청 작성</h2></div><span class="muted">* 필수 항목</span></div>
+      <form id="requestForm" novalidate>
+        <label for="sampleSelect">어떤 업무부터 살펴볼까요?</label>
+        <select id="sampleSelect"><option value="">직접 입력하기</option></select>
+        <label for="taskName">업무명 <b>*</b></label>
+        <input id="taskName" type="text" placeholder="예: 주간 영업 실적 보고서 작성">
+        <label for="problem">현재 업무 및 문제점 <b>*</b></label>
+        <textarea id="problem" rows="7" placeholder="누가, 어떤 도구로, 어떻게 일하고 있나요? 무엇이 번거롭거나 자주 문제가 되나요?"></textarea>
+        <label for="improvement">개선하고 싶은 내용 <span class="opt">선택</span></label>
+        <textarea id="improvement" rows="3" placeholder="예: 취합 시간을 줄이고 숫자 오류를 없애고 싶습니다."></textarea>
+
+        <label for="docInput">참고 문서 <span class="opt">선택 · SOP, 정책·규정, 업무 매뉴얼</span></label>
+        <div class="doc-drop" id="docDrop">
+          <span class="doc-ic">📎</span>
+          <div><b>현재 쓰는 SOP·규정 문서를 함께 올리면</b> 실제 절차와 규정을 근거로 더 깊이 분석합니다.
+            <small>파일을 끌어다 놓거나 <button type="button" class="link" id="docPick">파일 선택</button> · PDF, DOCX, TXT, MD · 최대 5개, 합계 10만 자</small></div>
+        </div>
+        <input type="file" id="docInput" multiple hidden>
+        <ul class="doc-list" id="docList"></ul>
+        <button type="button" class="text-button" id="docPasteToggle">+ 문서 내용을 텍스트로 붙여넣기</button>
+        <div class="doc-paste" id="docPaste" hidden>
+          <div class="doc-paste-row"><input id="pasteName" type="text" placeholder="문서 이름 (예: 구매요청 처리 SOP)"><select id="pasteKind"></select></div>
+          <textarea id="pasteText" rows="5" placeholder="문서 본문을 붙여넣으세요."></textarea>
+          <button type="button" class="secondary" id="pasteAdd">문서로 추가</button>
+        </div>
+        <p class="doc-note" id="docNote">문서는 이 브라우저에서 글자로 변환된 뒤 분석 요청과 함께 Gemini로 전송되며, 사이트에 저장되지 않습니다. 실제 사내 문서는 민감정보를 지운 뒤 사용하세요.</p>
+
+        <details class="connect" id="connect">
+          <summary>AI 분석 연결 (Gemini 무료 키) <span class="state" id="keyState">키 미입력</span></summary>
+          <label for="apiKey" style="margin-top:14px">Gemini API 키</label>
+          <input id="apiKey" type="password" autocomplete="off" placeholder="AI Studio에서 발급한 키">
+          <label class="check"><input id="rememberKey" type="checkbox"> 이 브라우저에 기억</label>
+          <label for="model">모델</label>
+          <select id="model"></select>
+          <p class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 무료로 발급할 수 있습니다.
+            키는 이 브라우저에서 Google API로만 전송되며 사이트에 저장되지 않습니다. 자동 선택은 한도 초과·혼잡 시 다음 무료 모델로 넘어갑니다.</p>
+        </details>
+
+        <button id="analyzeBtn" class="primary" type="submit"><span>AI로 업무 요청 분석하기</span><span>→</span></button>
+        <p class="form-footer">입력과 결과는 이 페이지를 닫으면 사라집니다.</p>
+        <button id="resetBtn" class="text-button" type="button">입력과 결과 초기화</button>
+      </form>
+    </section>
+
+    <section class="card result" aria-live="polite">
+      <div class="section-head"><div><span class="step">02</span><h2>분석 · 판정 · PRD</h2></div><span class="pill" id="statusPill">검토 대기</span></div>
+      <div id="resultBody"></div>
+    </section>
+  </div>
+
+  <footer class="bottom-bar"><span>AI 업무 분석 &amp; AI Agent 전환 설계 Assistant</span><span>분석하고, 판정하고, PRD로 정리합니다.</span></footer>
+</main>
+<script type="module" src="app.js?v=3"></script>
+</body>
+</html>

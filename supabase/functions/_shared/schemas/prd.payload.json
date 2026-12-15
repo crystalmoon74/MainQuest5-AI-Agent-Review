@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prd.payload.json",
+  "title": "PRD payload (artifacts.stage = 'prd', STEP 4 결과)",
+  "description": "generate_prd가 만든 저장 형태. prd = LLM 구조화 JSON(보완 병합·가드레일 보정 뒤, generate_prd.output.json으로 따로 검증 — 최상위 required 없음), prd_md = 코드 렌더링 Markdown(rules/prd_render.ts, legacy prdMarkdown 이식 + 9절 harness 필드 + 부록 판정 요약). FE는 prd_md를 renderMarkdown으로만 표시한다. sections·validation은 prd_sections.json checks로 코드가 계산한다: 남은 누락이 있어도 저장·승인 대기는 정상(PRD-03 '남은 누락 표시'), validation.valid=false로 보일 뿐이다. validate_schema(kind=prd)는 ① 이 스키마 ② prd를 generate_prd.output.json으로 ③ sections가 15개이고 no 1~15·key가 prd_sections 순서와 같은지 확인한다. 저장 전 payload 전체가 262,144바이트(save_artifact 한도)를 넘으면 코드가 invalid_output으로 처리.",
+  "x-gemini": {
+    "mode": "n/a",
+    "note": "LLM에 보내지 않는다(LLM 출력은 generate_prd.output.json)"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grade",
+    "grade_label",
+    "prd_type",
+    "title",
+    "pattern",
+    "prd",
+    "prd_md",
+    "sections",
+    "validation",
+    "rule_log",
+    "based_on",
+    "rules_version"
+  ],
+  "properties": {
+    "grade": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "PRD를 만든 기준 등급(승인된 assessment.grade)"
+    },
+    "grade_label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "prd_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "grading_rules.grades[grade].prd"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 100,
+      "description": "prd.title 사본(목록·파일명용). 누락이면 빈 문자열"
+    },
+    "pattern": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "pipeline",
+        "fan_out_fan_in",
+        "expert_pool",
+        "generate_verify",
+        "supervisor",
+        "hierarchical_delegation",
+        null
+      ],
+      "description": "prd.architecture.pattern 사본. 9절이 누락이면 null"
+    },
+    "prd": {
+      "type": "object",
+      "description": "generate_prd.output.json 형태"
+    },
+    "prd_md": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40000
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "no",
+          "key",
+          "title",
+          "present"
+        ],
+        "properties": {
+          "no": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 15
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "overview",
+              "scope",
+              "stakeholders",
+              "role_split",
+              "to_be_flow",
+              "functional_requirements",
+              "tools",
+              "data",
+              "architecture",
+              "guardrails",
+              "exceptions",
+              "nfr",
+              "evaluation",
+              "rollout",
+              "risks"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "present": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valid",
+        "missing",
+        "auto_filled",
+        "filled_keys"
+      ],
+      "properties": {
+        "valid": {
+          "type": "boolean",
+          "description": "missing이 비었으면 true"
+        },
+        "missing": {
+          "type": "array",
+          "maxItems": 40,
+          "description": "보완 뒤에도 남은 누락(섹션·경로)",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "no",
+              "key",
+              "path"
+            ],
+            "properties": {
+              "no": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 15
+              },
+              "key": {
+                "type": "string",
+                "enum": [
+                  "overview",
+                  "scope",
+                  "stakeholders",
+                  "role_split",
+                  "to_be_flow",
+                  "functional_requirements",
+                  "tools",
+                  "data",
+                  "architecture",
+                  "guardrails",
+                  "exceptions",
+                  "nfr",
+                  "evaluation",
+                  "rollout",
+                  "risks"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            }
+          }
+        },
+        "auto_filled": {
+          "type": "boolean",
+          "description": "보완 요청 1회를 실제로 보냈는지"
+        },
+        "filled_keys": {
+          "type": "array",
+          "maxItems": 20,
+          "description": "보완 요청한 최상위 키",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "rule_log": {
+      "type": "array",
+      "maxItems": 100,
+      "description": "가드레일 보정·보완 내역(legacy applyPrdGuardrails 형식 + code)",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "type",
+          "where",
+          "content"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "doc_source_without_docs",
+              "unsupported_number",
+              "hard_stop_role",
+              "b_gate_added",
+              "c_scope_added",
+              "fill_requested",
+              "fill_merged",
+              "fill_failed",
+              "pattern_hint_changed"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "where": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "based_on": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysis_version",
+        "assessment_version"
+      ],
+      "properties": {
+        "analysis_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "assessment_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "rules_version": {
+      "type": "string",
+      "pattern": "^prd_sections\\.v[0-9]{1,3}$"
+    }
+  },
+  "x-rule-log-types": {
+    "doc_source_without_docs": "제출되지 않은 참고 문서 출처 → 'AI 제안'으로 조정",
+    "unsupported_number": "원문에 없는 수치 → 'AI 제안'으로 조정",
+    "hard_stop_role": "Hard-stop 작업 'Agent 수행' → 'Agent 준비 + 사람 결정'",
+    "b_gate_added": "판정 B인데 승인 게이트 없음 → TBD 게이트 추가",
+    "c_scope_added": "판정 C 범위 제한 누락 → 추가",
+    "fill_requested": "필수 섹션 누락 → 보완 요청 1회",
+    "fill_merged": "보완 응답 병합",
+    "fill_failed": "보완 요청 실패(누락 표시로 진행)",
+    "pattern_hint_changed": "계획 단계 패턴 힌트와 다른 패턴 선택(표시만)"
+  }
+}

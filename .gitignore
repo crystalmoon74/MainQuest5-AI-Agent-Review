@@ -1,0 +1,35 @@
+# 비밀값: 환경 파일은 예시만 커밋
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/.env.*
+supabase/functions/.env
+supabase/functions/.env.*
+# 프런트 로컬 설정 (Supabase URL·anon 키 실제 값, frontend-dev 요청)
+web/config.local.js
+
+# Supabase CLI 로컬 상태
+supabase/.temp/
+supabase/.branches/
+
+# REST 검증 스크립트 기본 출력 (QA 증적은 _workspace/{M}/qa/ 로 복사)
+supabase/tests/rest/out/
+
+# QA 결과 중 토큰·세션·네트워크 기록이 들어갈 수 있는 파일
+_workspace/**/qa/**/*.har
+_workspace/**/qa/**/*token*
+_workspace/**/qa/**/*session*
+_workspace/**/qa/**/*.state.json
+
+# Node / 편집기 / OS
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 공개 저장소 위생(M6 SEC-F-27): 화면 캡처는 실제 계정 정보가 찍힐 수 있어 올리지 않는다
+_workspace/**/qa/**/*.png
+docs/design/*.png

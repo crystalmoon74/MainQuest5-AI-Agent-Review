@@ -1,0 +1,145 @@
+{
+  "$id": "prd_sections.json",
+  "x-kind": "data",
+  "title": "PRD 15섹션 템플릿과 필수 필드 (rules/prd_render.ts·validate_schema kind=prd 입력)",
+  "description": "JSON Schema가 아니라 템플릿 데이터다(x-kind: data). no·key·title·desc는 기존 사이트 RUBRIC.prd_sections 문구 그대로(source.legacy), 9절은 harness 관점 필드(에이전트 역할·스킬·오케스트레이션 패턴·데이터 전달, PRD-01·02)를 더했고 11절(오류 처리)·13절(검증)은 harness 관점 이름을 desc_harness로 덧붙였다. checks는 섹션이 '있다'고 볼 최소 조건이다: 하나라도 못 맞추면 그 섹션은 missing(PRD-03) — 그 섹션의 fill_keys만 1회 보완 요청하고, 남은 누락은 실패가 아니라 validation.missing으로 표시한다(빈 섹션을 TBD로 채우지 않음). source가 'TBD'인 항목도 항목 1개로 센다(LLM이 명시적으로 남긴 미확인).",
+  "version": "prd_sections.v1",
+  "source": {
+    "legacy": "reference/legacy/config.js RUBRIC.prd_sections(no, key, title, desc), PRD_PROMPT 15섹션 설명",
+    "new_in_v1": "checks·fill_keys·desc_harness·9절 harness 필드·patterns 목록 — PE(T19)"
+  },
+  "check_rules": {
+    "text": "값이 문자열이고 앞뒤 공백을 뺀 길이 ≥ 1",
+    "array": "값이 배열이고 길이 ≥ min",
+    "enum": "값이 문자열이고 비어 있지 않음(enum 일치는 generate_prd.output.json 검증이 맡음)",
+    "when_grade": "이 검사는 assessment.grade가 목록 안일 때만 적용",
+    "path": "점(.) 구분 경로. 첫 조각이 generate_prd.output.json 최상위 키"
+  },
+  "sections": [
+    {
+      "no": 1, "key": "overview", "title": "개요",
+      "desc": "Agent 이름, 목적, 배경(AS-IS 문제), 기대 효과(근거 있는 수치만)",
+      "checks": [
+        { "path": "title", "kind": "text" },
+        { "path": "agent_name", "kind": "text" },
+        { "path": "one_liner", "kind": "text" },
+        { "path": "overview.purpose", "kind": "text" },
+        { "path": "overview.background", "kind": "text" },
+        { "path": "overview.expected_effects", "kind": "array", "min": 1 }
+      ],
+      "fill_keys": ["title", "agent_name", "one_liner", "overview"]
+    },
+    {
+      "no": 2, "key": "scope", "title": "범위",
+      "desc": "Agent가 하는 일 / 하지 않는 일 (In / Out of scope)",
+      "checks": [
+        { "path": "scope.in_scope", "kind": "array", "min": 1 },
+        { "path": "scope.out_of_scope", "kind": "array", "min": 1 }
+      ],
+      "fill_keys": ["scope"]
+    },
+    {
+      "no": 3, "key": "stakeholders", "title": "사용자·이해관계자",
+      "desc": "요청자, 승인자, 운영자, 개발자",
+      "checks": [{ "path": "stakeholders", "kind": "array", "min": 1 }],
+      "fill_keys": ["stakeholders"]
+    },
+    {
+      "no": 4, "key": "role_split", "title": "역할 분담",
+      "desc": "작업별 Agent / 사람 역할표, 승인 게이트",
+      "checks": [
+        { "path": "role_split", "kind": "array", "min": 1 },
+        { "path": "approval_gates", "kind": "array", "min": 1, "when_grade": ["B"] }
+      ],
+      "fill_keys": ["role_split", "approval_gates"]
+    },
+    {
+      "no": 5, "key": "to_be_flow", "title": "To-Be 업무 흐름",
+      "desc": "트리거 → 처리 단계 → 사람 검토 지점 → 종료·알림",
+      "checks": [{ "path": "to_be_flow", "kind": "array", "min": 2 }],
+      "fill_keys": ["to_be_flow"]
+    },
+    {
+      "no": 6, "key": "functional_requirements", "title": "기능 요구사항",
+      "desc": "요구사항 ID, 설명, 수용 기준(Acceptance Criteria), 우선순위",
+      "checks": [{ "path": "functional_requirements", "kind": "array", "min": 3 }],
+      "fill_keys": ["functional_requirements"],
+      "note": "프롬프트는 5~12개를 요구하고 검사는 3개 이상(보완 요청을 아끼기 위한 하한)"
+    },
+    {
+      "no": 7, "key": "tools", "title": "도구·연동",
+      "desc": "필요한 Tool/API/파일/메일 연동, 읽기·쓰기 권한 구분",
+      "checks": [{ "path": "tools", "kind": "array", "min": 1 }],
+      "fill_keys": ["tools"]
+    },
+    {
+      "no": 8, "key": "data", "title": "데이터 요구사항",
+      "desc": "입력·출력 데이터, 형식, 민감정보 여부, 보관 정책",
+      "checks": [{ "path": "data", "kind": "array", "min": 1 }],
+      "fill_keys": ["data"]
+    },
+    {
+      "no": 9, "key": "architecture", "title": "권장 Agent 구성",
+      "desc": "단일/다중 Agent, 권장 모델·프레임워크(예: Google ADK), 메모리·상태 관리 — 권장안으로 표시",
+      "desc_harness": "에이전트 역할·스킬(도구), 오케스트레이션 패턴 6종 중 1개와 선택 근거, 데이터 전달 (harness 메타스킬 설계 관점, PRD-01·02)",
+      "checks": [
+        { "path": "architecture.structure", "kind": "text" },
+        { "path": "architecture.pattern", "kind": "enum" },
+        { "path": "architecture.pattern_rationale", "kind": "text" },
+        { "path": "architecture.agents", "kind": "array", "min": 1 },
+        { "path": "architecture.data_flow", "kind": "text" }
+      ],
+      "fill_keys": ["architecture"]
+    },
+    {
+      "no": 10, "key": "guardrails", "title": "가드레일·안전",
+      "desc": "최소 권한, 금지 행동, 승인 없이 실행 불가 행위, 로그·감사",
+      "checks": [{ "path": "guardrails", "kind": "array", "min": 1 }],
+      "fill_keys": ["guardrails"]
+    },
+    {
+      "no": 11, "key": "exceptions", "title": "예외 처리·에스컬레이션",
+      "desc": "예외 유형별 처리, 사람에게 넘기는 조건",
+      "desc_harness": "오류 처리(도구 실패·재시도·중단 조건 포함)",
+      "checks": [{ "path": "exceptions", "kind": "array", "min": 1 }],
+      "fill_keys": ["exceptions"]
+    },
+    {
+      "no": 12, "key": "nfr", "title": "비기능 요구사항",
+      "desc": "응답 시간, 가용성, 보안, 비용 상한",
+      "checks": [{ "path": "nfr", "kind": "array", "min": 1 }],
+      "fill_keys": ["nfr"]
+    },
+    {
+      "no": 13, "key": "evaluation", "title": "평가·테스트",
+      "desc": "성공 지표(KPI), 테스트 시나리오, 정확도 목표",
+      "desc_harness": "검증(산출물 검사 방법·평가셋)",
+      "checks": [
+        { "path": "evaluation.kpis", "kind": "array", "min": 1 },
+        { "path": "evaluation.test_scenarios", "kind": "array", "min": 1 }
+      ],
+      "fill_keys": ["evaluation"]
+    },
+    {
+      "no": 14, "key": "rollout", "title": "단계별 도입 계획",
+      "desc": "① 그림자 운영(Shadow) → ② 사람 검토형 → ③ 자동화 범위 확대",
+      "checks": [{ "path": "rollout", "kind": "array", "min": 1 }],
+      "fill_keys": ["rollout"]
+    },
+    {
+      "no": 15, "key": "risks", "title": "리스크·미확인 사항(TBD)",
+      "desc": "미확인 정보 목록과 확인 질문",
+      "checks": [{ "path": "risks", "kind": "array", "min": 1 }],
+      "fill_keys": ["risks", "tbd"],
+      "note": "tbd 목록은 비어 있어도 된다(확인할 것이 없을 수 있음)"
+    }
+  ],
+  "patterns": [
+    { "key": "pipeline", "name": "파이프라인", "desc": "정해진 순서로 단계를 차례로 처리하고 앞 단계 결과를 다음 단계로 넘긴다", "fits": "절차가 고정된 순차 업무(단일 Agent의 도구 순서도 여기에 해당)" },
+    { "key": "fan_out_fan_in", "name": "팬아웃·팬인", "desc": "같은 작업을 여러 대상에 병렬로 나눠 처리한 뒤 결과를 모은다", "fits": "여러 시스템·문서·건을 동시에 처리하고 합치는 업무" },
+    { "key": "expert_pool", "name": "전문가 풀", "desc": "입력 유형에 따라 알맞은 전문 Agent를 골라 맡긴다", "fits": "요청 유형이 여러 갈래이고 갈래마다 처리 지식이 다른 업무" },
+    { "key": "generate_verify", "name": "생성-검증", "desc": "한 Agent가 초안을 만들고 다른 Agent나 규칙이 검증해 통과할 때까지 고친다", "fits": "초안 품질·규정 준수 확인이 핵심인 업무" },
+    { "key": "supervisor", "name": "감독자", "desc": "감독 Agent가 작업을 나눠 하위 Agent에 배분하고 진행·결과를 조정한다", "fits": "여러 하위 작업의 순서·예외를 상황에 따라 조정해야 하는 업무" },
+    { "key": "hierarchical_delegation", "name": "계층 위임", "desc": "상위 Agent가 하위 Agent에, 하위가 다시 더 작은 단위로 위임하는 다단 구조", "fits": "큰 작업을 여러 단계로 쪼개 위임해야 하는 대규모 업무" }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+ "run_at": "2026-12-14T09:30:37.706Z",
+ "env": "cloud + local web, headless Edge, test admin",
+ "setting_name_prefix": "[QA] M3a UI",
+ "fake_key_masks_seen": [
+  "••••****",
+  "••••****"
+ ],
+ "results": {
+  "AC12-UI-00 실제 설정 행 마스킹·활성 행 삭제 비활성": {
+   "ok": true,
+   "detail": {
+    "rows": 1,
+    "activeMasked": [
+     8
+    ]
+   }
+  },
+  "AC12-UI-01 생성: 목록 ••••끝4자리, 키 칸 비움, 안내에 마스킹만": {
+   "ok": true,
+   "detail": {
+    "mask_ok": true,
+    "keyField": "empty/closed",
+    "flash_has_masked": true,
+    "flash_has_raw": false,
+    "pwEmpty": true
+   }
+  },
+  "AC12-UI-02 생성 직후 DOM·입력·저장소·URL 키 0건": {
+   "ok": true,
+   "detail": {
+    "dom": 0,
+    "inputs": 0,
+    "storage": 0,
+    "url": 0,
+    "cookie": 0
+   }
+  },
+  "AC12-UI-03 연결 테스트(가짜 키) -> \"API Key가 올바르지 않습니다\" 문구, 앱 정상": {
+   "ok": true,
+   "detail": {
+    "busy": {
+     "disabled": true,
+     "text": "시험 중…",
+     "note": "연결 테스트 중… (최대 15초)"
+    },
+    "note": "실패 — API Key가 올바르지 않습니다. 키를 교체한 뒤 다시 시험해 주세요 (135ms)",
+    "test": "✕ 실패 · API Key가 올바르지 않습니다. 키를 교체한 뒤 다시 시험해 주세요 · 2026-12-14 18:30"
+   }
+  },
+  "AC12-UI-04 10초 안 재시험 -> test_throttled 안내 + 버튼 비활성": {
+   "ok": true,
+   "detail": {
+    "disabled": true,
+    "note": "같은 설정은 10초에 한 번만 시험할 수 있습니다 (9초 뒤)",
+    "alreadyDisabledBeforeClick": false
+   }
+  },
+  "AC12-UI-04b 시간이 지나면 버튼 다시 활성": {
+   "ok": true,
+   "detail": {}
+  },
+  "AC12-UI-05 수정: 키 칸 없음, RPM 변경 반영, 키 마스킹 유지": {
+   "ok": true,
+   "detail": {
+    "editHasKeyField": false,
+    "text": "[QA] M3a UI rFZczr 무료 티어 Provider Google Gemini 모델 gemini-2.5-flash API Key ••••gLDZ 호출 한도 분당 7회 · 일일 250회 · 사용자별 일일 20회 연결 테스트 ✕ 실패 · API Key가 올바르지 않습니다. 키를 교체한 뒤 다시 시험해 주세요 · 2026-12-14 18:30 마지막 변경 RLS테스트관리자 · 2026-12-14 18:30 같은 설정은 10초에 한 번만 시험할 수 있습니다 (9"
+   }
+  },
+  "AC12-UI-06 키 교체: 확인창(포커스 취소) -> 새 키 창, 짧은 키 거부·칸 비움, 교체 후 마스킹 바뀜·시험 결과 초기화": {
+   "ok": true,
+   "detail": {
+    "confirmTitle": "API Key를 교체할까요?",
+    "confirmFocus": "취소",
+    "shortKeyFieldEmptied": true,
+    "newMaskChanged": true,
+    "testReset": "아직 시험하지 않음",
+    "flash_has_masked": true,
+    "flash_has_raw": false
+   }
+  },
+  "AC12-UI-07 키 교체 뒤 DOM·입력·저장소·URL 키 0건": {
+   "ok": true,
+   "detail": {
+    "dom": 0,
+    "inputs": 0,
+    "storage": 0,
+    "url": 0,
+    "cookie": 0
+   }
+  },
+  "AC12-UI-08 삭제: 확인창(포커스 취소) -> 삭제 -> 목록에서 사라짐, 실제 설정 유지": {
+   "ok": true,
+   "detail": {
+    "dialog": {
+     "title": "설정을 삭제할까요?",
+     "focus": "취소",
+     "body": "[QA] M3a UI rFZczr (Google Gemini · gemini-2.5-flash) 설정과 저장된 API Key가 함께 삭제되며 되돌릴 수 없습니다."
+    },
+    "rowsBefore": 1,
+    "rowsAfter": 1
+   }
+  },
+  "AC12-NET-01 모든 supabase 응답 본문에 키·key_secret_id·key_hint 없음": {
+   "ok": true,
+   "detail": {
+    "bodies": 29,
+    "fakeKey": 0,
+    "MQ5FAKEKEY": 0,
+    "AIza": 0,
+    "key_secret_id": 0,
+    "key_hint": 0
+   }
+  },
+  "AC12-NET-02 키 원문은 admin_create/admin_rotate 요청 본문에만, URL·다른 요청 없음": {
+   "ok": true,
+   "detail": {
+    "reqs_with_key": [
+     "POST /rest/v1/rpc/admin_create_llm_setting",
+     "POST /rest/v1/rpc/admin_rotate_llm_key"
+    ]
+   }
+  },
+  "AC12-NET-03 콘솔에 키 0건": {
+   "ok": true,
+   "detail": {
+    "console_entries": 2,
+    "hits": 0
+   }
+  },
+  "AC12-NET-04 최종 화면 DOM·입력·저장소·URL 키 0건": {
+   "ok": true,
+   "detail": {
+    "dom": 0,
+    "inputs": 0,
+    "storage": 0,
+    "url": 0,
+    "cookie": 0
+   }
+  },
+  "AC16-RESTORE 실제 설정 활성 유지 get_llm_notice": {
+   "ok": true,
+   "detail": {
+    "tier": "free",
+    "active": true
+   }
+  }
+ },
+ "scans": [
+  {
+   "label": "initial",
+   "dom": 0,
+   "inputs": 0,
+   "storage": 0,
+   "url": 0,
+   "cookie": 0
+  },
+  {
+   "label": "after create",
+   "dom": 0,
+   "inputs": 0,
+   "storage": 0,
+   "url": 0,
+   "cookie": 0
+  },
+  {
+   "label": "after test",
+   "dom": 0,
+   "inputs": 0,
+   "storage": 0,
+   "url": 0,
+   "cookie": 0
+  },
+  {
+   "label": "after rotate",
+   "dom": 0,
+   "inputs": 0,
+   "storage": 0,
+   "url": 0,
+   "cookie": 0
+  },
+  {
+   "label": "final",
+   "dom": 0,
+   "inputs": 0,
+   "storage": 0,
+   "url": 0,
+   "cookie": 0
+  }
+ ],
+ "network": {
+  "bodies": 29,
+  "fakeKey": 0,
+  "MQ5FAKEKEY": 0,
+  "AIza": 0,
+  "key_secret_id": 0,
+  "key_hint": 0,
+  "request_bodies_with_key": [
+   "POST /rest/v1/rpc/admin_create_llm_setting",
+   "POST /rest/v1/rpc/admin_rotate_llm_key"
+  ]
+ },
+ "rpc_calls": {
+  "POST rpc/admin_list_llm_settings": 6,
+  "POST rpc/admin_create_llm_setting": 1,
+  "POST llm-proxy": 2,
+  "POST rpc/admin_update_llm_setting": 1,
+  "POST rpc/admin_rotate_llm_key": 1,
+  "POST rpc/admin_delete_llm_setting": 1
+ },
+ "pwAttrs": {
+  "type": "password",
+  "ac": "off",
+  "spell": "false",
+  "hasValueAttr": false,
+  "name": null
+ },
+ "topbar": [
+  "AI Agent 전환 검토",
+  "관리자",
+  "로그아웃"
+ ]
+}

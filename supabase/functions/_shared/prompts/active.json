@@ -1,0 +1,122 @@
+{
+  "agent": "mq5-runtime",
+  "updated": "2026-12-15",
+  "note": "runs.prompt_version = stages[stage].plan + '+' + stages[stage].worker (예: plan.v2+analyze.v1, plan.v2+assess.v1 — plan.v1은 M3b-2 재작업 1 전 실행 기록용으로 남김). 프롬프트를 고치면 새 버전 파일을 만들고 여기 값만 바꾼다. 기존 버전 파일은 지우지 않는다. 등급 계산 규칙 버전은 grading_rules.json rules_version(assessment payload에 기록), PRD 섹션 규칙 버전은 prd_sections.json version(prd payload rules_version).",
+  "stages": {
+    "analyze": {
+      "plan": "plan.v2",
+      "worker": "analyze.v1",
+      "stage_goal": "업무 입력(과 참고문서)으로 분석 초안을 만든다. 입력은 서버가 미리 마스킹했고, 참고문서는 extract_document로 불러오면 마스킹까지 끝난다(mask_pii 불필요). analyze_task로 분석 초안을 만들고, validate_schema(kind=analysis)를 통과시킨 다음 save_artifact(stage=analysis)로 저장한다. 저장이 끝나면 서버가 사람 승인 대기로 바꾼다."
+    },
+    "assess": {
+      "plan": "plan.v2",
+      "worker": "assess.v1",
+      "stage_goal": "승인된 분석 결과를 바탕으로 업무 적합성을 판정한다. 참고문서가 있으면 먼저 extract_document로 불러온다(불러오면서 마스킹까지 끝나므로 mask_pii 불필요). score_suitability로 업무 단위별 C1~C8 점수와 근거를 만든다(등급은 서버 규칙 엔진이 계산하므로 args에 넣지 않는다). validate_schema(kind=assessment)를 통과시킨 다음 save_artifact(stage=assessment)로 저장한다. 저장이 끝나면 서버가 등급에 따라 사람 승인 대기 또는 종료로 바꾼다."
+    },
+    "prd": {
+      "plan": "plan.v2",
+      "worker": "prd.v1",
+      "stage_goal": "승인된 분석·판정 결과로 generate_prd를 실행해 PRD 초안을 만든다(필수 섹션 누락 보완 1회는 도구 안에서 한다. pattern은 비워 두는 것을 권장한다). validate_schema(kind=prd)를 통과시킨 다음 save_artifact(stage=prd)로 저장한다. 저장이 끝나면 서버가 사람 승인 대기로 바꾼다."
+    }
+  },
+  "params": {
+    "plan.v1": {
+      "temperature": 0,
+      "max_output_tokens": 1024,
+      "thinking": "low",
+      "response_mime_type": "application/json",
+      "response_schema": "plan.json",
+      "max_actions": 3,
+      "history_items": 8
+    },
+    "plan.v2": {
+      "temperature": 0,
+      "max_output_tokens": 1024,
+      "thinking": "low",
+      "response_mime_type": "application/json",
+      "response_schema": "plan.json",
+      "max_actions": 3,
+      "history_items": 8
+    },
+    "analyze.v1": {
+      "temperature": 0.2,
+      "max_output_tokens": 8192,
+      "thinking": "low",
+      "response_mime_type": "application/json",
+      "response_schema": "analysis.payload.json"
+    },
+    "assess.v1": {
+      "temperature": 0.1,
+      "max_output_tokens": 12288,
+      "thinking": "low",
+      "response_mime_type": "application/json",
+      "response_schema": "score_suitability.output.json",
+      "gemini_schema_mode": "response_schema",
+      "gemini_schema_convert": {
+        "numericBounds": false,
+        "arrayBounds": "min"
+      },
+      "schema_fallback": true,
+      "doc_chars_limit": 30000,
+      "analysis_keys": [
+        "summary",
+        "task_purpose",
+        "as_is",
+        "problems",
+        "goals",
+        "expected_effects",
+        "reference_findings",
+        "unconfirmed"
+      ]
+    },
+    "prd.v1": {
+      "temperature": 0.3,
+      "max_output_tokens": 16384,
+      "thinking": "low",
+      "response_mime_type": "application/json",
+      "response_schema": null,
+      "gemini_schema_mode": "json_mode",
+      "schema_fallback": false,
+      "validation_schema": "generate_prd.output.json",
+      "sections": "prd_sections.json",
+      "fill_attempts": 1,
+      "analysis_keys": [
+        "summary",
+        "task_purpose",
+        "as_is",
+        "problems",
+        "goals",
+        "expected_effects",
+        "reference_findings",
+        "unconfirmed"
+      ],
+      "assessment_unit_keys": [
+        "no",
+        "name",
+        "decision_type",
+        "actor",
+        "systems",
+        "verdict",
+        "unit_grade",
+        "hard_stop",
+        "hard_stop_reason"
+      ],
+      "assessment_keys": [
+        "grade",
+        "confidence",
+        "agent_name",
+        "units",
+        "hitl_points",
+        "risks",
+        "preconditions",
+        "alternatives",
+        "expected_benefit",
+        "questions"
+      ],
+      "output_scope_full": "PRD 전체를 출력한다. 아래 '출력 JSON 형식'의 최상위 키 20개(title, agent_name, one_liner, overview, scope, stakeholders, role_split, approval_gates, to_be_flow, functional_requirements, tools, data, architecture, guardrails, exceptions, nfr, evaluation, rollout, risks, tbd)를 모두 담는다. 정보가 없으면 키를 빼지 말고 source 'TBD' 항목이나 'TBD' 문자열로 남긴다.",
+      "output_scope_fill": "보완 요청이다. 앞서 만든 초안에서 다음 섹션이 비어 있거나 빠졌다: {sections}. 이 최상위 키만 담은 JSON 객체를 출력한다: {keys}. 다른 키는 출력하지 않는다(서버가 앞선 초안과 합친다). 정보가 없으면 source 'TBD' 항목으로 남기되 빈 배열로 두지 않는다.",
+      "doc_names_empty": "(제출 문서 없음)",
+      "pattern_hint_empty": "(없음)"
+    }
+  }
+}

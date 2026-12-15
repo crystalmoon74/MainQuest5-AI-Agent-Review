@@ -1,0 +1,641 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assessment.payload.json",
+  "title": "판정 payload (artifacts.stage = 'assessment', STEP 3 결과)",
+  "description": "score_suitability가 LLM 출력(score_suitability.output.json)을 rules/grading.ts(grading_rules.json)에 통과시켜 만든 저장 형태. 최상위 grade는 M2 #19 단계 규칙(payload ->> 'grade')이 읽는 키라 이름·값(A/B/C/D/HOLD)을 바꾸지 않는다. grade·confidence·units[].hard_stop·hard_stop_source·unit_grade·avg·metrics·rule_log·grade_rationale은 코드가 쓴다(LLM 아님). report_md는 grade가 D/HOLD일 때만 있고(rules/report.ts, C32 — 스키마로 조건을 표현할 수 없어 코드 검사), adjustment는 승인 ② 조정 때 approve_assessment(SQL, T21)가 새 version에 넣는다. 사람이 등급만 바꾼 경우 grade는 사람 값, unit_grade·metrics는 원래 계산값 그대로다(C15).",
+  "x-gemini": {
+    "mode": "n/a",
+    "note": "LLM에 보내지 않는다(LLM 출력은 score_suitability.output.json)"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "grade",
+    "grade_label",
+    "confidence",
+    "agent_name",
+    "units",
+    "metrics",
+    "rule_log",
+    "grade_rationale",
+    "hitl_points",
+    "risks",
+    "preconditions",
+    "alternatives",
+    "expected_benefit",
+    "questions",
+    "rules_version"
+  ],
+  "properties": {
+    "grade": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "HOLD"
+      ],
+      "description": "대표 등급 저장 값 A/B/C/D/HOLD(DB projects_grade_check와 같음). 화면 표기는 grading_rules.json grade_labels — HOLD = '보류. 판정 보류', legacy 이름 '보류' → 저장 값 HOLD(grade_codes)"
+    },
+    "grade_label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "예: 'B. 사람 검토형 Agent'"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "높음",
+        "중간",
+        "낮음"
+      ]
+    },
+    "agent_name": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "no",
+          "name",
+          "trigger",
+          "inputs",
+          "input_form",
+          "outputs",
+          "decision_type",
+          "systems",
+          "actor",
+          "exceptions",
+          "status",
+          "evidence",
+          "scores",
+          "hard_stop",
+          "hard_stop_source",
+          "hard_stop_reason",
+          "verdict",
+          "verdict_reason",
+          "unit_grade",
+          "avg",
+          "unknown_count"
+        ],
+        "properties": {
+          "no": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "trigger": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "inputs": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "input_form": {
+            "type": "string",
+            "enum": [
+              "디지털 정형",
+              "디지털 비정형",
+              "종이·구두",
+              "혼합",
+              "미확인"
+            ]
+          },
+          "outputs": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "decision_type": {
+            "type": "string",
+            "enum": [
+              "단순 처리",
+              "규칙 기반 판단",
+              "경험·재량 판단",
+              "책임 있는 의사결정"
+            ]
+          },
+          "systems": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "actor": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "exceptions": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "확인",
+              "추정",
+              "미확인"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 340,
+            "description": "강등되면 '(원문에서 인용 확인 불가) ' 접두(legacy)"
+          },
+          "scores": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 8,
+            "description": "C1~C8 순서의 객체 배열 [{code, score, status, rationale, evidence}] — 확정 모양(T19). backend가 받는 세 모양 중 [{code, score}] 계열. 점수마다 status·근거가 있어야 해서 {C1:n} 숫자 맵은 쓰지 않는다. 보정 뒤 값",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "score",
+                "status",
+                "rationale",
+                "evidence"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "C1",
+                    "C2",
+                    "C3",
+                    "C4",
+                    "C5",
+                    "C6",
+                    "C7",
+                    "C8"
+                  ]
+                },
+                "score": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 5
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "확인",
+                    "추정",
+                    "미확인"
+                  ]
+                },
+                "rationale": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "evidence": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            }
+          },
+          "hard_stop": {
+            "type": "boolean",
+            "description": "코드 판별(grading_rules.hard_stop_rule)"
+          },
+          "hard_stop_source": {
+            "type": "array",
+            "maxItems": 3,
+            "description": "참인 조건 전부. 빈 배열이면 hard_stop=false",
+            "items": {
+              "type": "string",
+              "enum": [
+                "llm",
+                "decision_type",
+                "keyword"
+              ]
+            }
+          },
+          "hard_stop_reason": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "Agent 수행",
+              "Agent 준비 + 사람 결정",
+              "AI 보조",
+              "사람 수행"
+            ],
+            "description": "LLM 제안(Hard-stop 교정 뒤)"
+          },
+          "verdict_reason": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "unit_grade": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "HOLD"
+            ],
+            "description": "코드 계산(grading_rules.formula.unit)"
+          },
+          "avg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "미확인 제외 평균, 소수 둘째 자리 반올림(표시용 — 비교는 반올림 전 값)"
+          },
+          "unknown_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "units",
+        "scores_total",
+        "unknown",
+        "estimated",
+        "confirmed",
+        "unknown_ratio",
+        "estimated_ratio",
+        "grade_counts",
+        "share_a",
+        "share_b",
+        "share_d",
+        "hard_stop_count"
+      ],
+      "properties": {
+        "units": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "scores_total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 80
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 80
+        },
+        "estimated": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 80
+        },
+        "confirmed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 80
+        },
+        "unknown_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "estimated_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "grade_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "HOLD"
+          ],
+          "properties": {
+            "A": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "B": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "C": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "D": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "HOLD": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            }
+          }
+        },
+        "share_a": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "share_b": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "share_d": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "hard_stop_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        }
+      }
+    },
+    "rule_log": {
+      "type": "array",
+      "maxItems": 100,
+      "description": "규칙 엔진 보정·판별 내역(legacy guardrail_log 형식 + code). 화면 '자동 검증 교정 내역'",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "type",
+          "where",
+          "content"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "evidence_downgrade",
+              "score_range",
+              "missing_criterion",
+              "orphan_score",
+              "hard_stop_detected",
+              "hard_stop_verdict",
+              "unit_hard_stop_cap",
+              "a_with_hard_stop",
+              "hold_unknown",
+              "hold_units",
+              "confidence_low",
+              "question_duplicate",
+              "question_overflow",
+              "verdict_differs"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "grading_rules.rule_log_types[code]"
+          },
+          "where": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "grade_rationale": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "description": "코드가 rationale_templates로 작성",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    },
+    "hitl_points": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "approver",
+          "reason"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "approver": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "preconditions": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "expected_benefit": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "question",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^q[1-5]$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "report_md": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000,
+      "description": "부적합 리포트 Markdown(grade D/HOLD일 때만, rules/report.ts 또는 승인 ② 조정 SQL 고정 문구). FE는 renderMarkdown으로만 표시"
+    },
+    "adjustment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by",
+        "at",
+        "reason",
+        "from_grade",
+        "to_grade",
+        "from_version",
+        "changes"
+      ],
+      "description": "승인 ② 조정 기록(T21 approve_assessment가 새 version에 작성, 계약 #53). LLM이 쓰는 필드가 아니라 Gemini 스키마(score_suitability.output.json)에는 없다. changes[].unit은 payload.units 배열 위치(0부터), criterion은 C1~C8",
+      "properties": {
+        "by": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "ISO 8601 시각(now()::text)"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "from_grade": {
+          "type": "string",
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "HOLD"
+          ]
+        },
+        "to_grade": {
+          "type": "string",
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "HOLD"
+          ]
+        },
+        "from_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "조정 전 assessment artifact version"
+        },
+        "changes": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unit",
+              "criterion",
+              "from",
+              "to"
+            ],
+            "properties": {
+              "unit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9,
+                "description": "payload.units 배열 위치(0부터) — units[].no(1부터)와 다름"
+              },
+              "criterion": {
+                "type": "string",
+                "enum": [
+                  "C1",
+                  "C2",
+                  "C3",
+                  "C4",
+                  "C5",
+                  "C6",
+                  "C7",
+                  "C8"
+                ]
+              },
+              "from": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "to": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              }
+            }
+          }
+        }
+      }
+    },
+    "rules_version": {
+      "type": "string",
+      "pattern": "^grading\\.v[0-9]{1,3}$"
+    }
+  }
+}

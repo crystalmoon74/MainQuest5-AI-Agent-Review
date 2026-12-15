@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "score_suitability.output.json",
+  "title": "score_suitability LLM 출력 (assess.v1 응답, 최소 스키마)",
+  "description": "LLM이 내는 값만 담는다: 업무 단위 분해, 단위별 C1~C8 점수·근거(scores는 단위 밖 평면 배열, unit = units[].no), Hard-stop 표시(hint), 판정 제안, 대안·리스크·확인 질문. 등급·hard_stop 확정·신뢰도·근거 요약은 없다 — rules/grading.ts가 grading_rules.json으로 계산해 assessment.payload.json을 만든다(PRD §6.2). 이 파일이 서버 검증 스키마(개수·길이 상한 포함)이고, Gemini에는 toGeminiSchema(이 스키마, {numericBounds:false, arrayBounds:'min'})만 보낸다. 점수 범위(0~5)는 일부러 스키마에 넣지 않았다 — legacy '점수 범위 교정'을 코드가 하므로 범위 밖 값 때문에 재요청(호출 1건)하지 않게 한다. 질문은 8개까지 받고 코드가 중복 제거 후 5개로 자른다(legacy).",
+  "x-gemini": {
+    "mode": "response_schema",
+    "convert": { "numericBounds": false, "arrayBounds": "min" },
+    "schema_fallback": true,
+    "metrics": { "properties": 36, "object_arrays": 4, "max_object_array_nesting": 1, "enum_values": 27, "integer_fields": 3 },
+    "rule": "responseSchema 사용 조건(T19 C28, evolve 3차): 속성 ≤ 40 ∧ 객체 배열 안에 객체 배열 없음(중첩 1단) ∧ 숫자 범위·maxItems 제거(lite 변환). 하나라도 넘으면 json_mode + system 안 스키마. 근거: M3b-1 실측 plan(속성 9, 중첩 1) 200, analysis(속성 40, 객체 배열 6, 중첩 1) 기본 변환 400 → lite 변환 뒤 400 해소(503만 남음). 기존 사이트 FEASIBILITY_SCHEMA는 tasks[].scores[] 2단 중첩이라 scores를 최상위 평면 배열로 옮겨 1단으로 맞췄다",
+    "note": "lite 변환 결과에서 남는 키: type·enum·properties·propertyOrdering·required·items·minItems(≥1). 400이면 게이트웨이 대체 경로(json_mode + system 끝 스키마 절) 1회"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agent_name",
+    "units",
+    "scores",
+    "hitl_points",
+    "risks",
+    "preconditions",
+    "alternatives",
+    "expected_benefit",
+    "questions"
+  ],
+  "properties": {
+    "agent_name": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "도입할 Agent(또는 AI 보조 도구)의 짧은 한국어 이름. 부적합하면 빈 문자열"
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "description": "AS-IS를 3~8개 업무 단위로 분해(서버 상한 10)",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "no",
+          "name",
+          "trigger",
+          "inputs",
+          "input_form",
+          "outputs",
+          "decision_type",
+          "systems",
+          "actor",
+          "exceptions",
+          "status",
+          "evidence",
+          "hard_stop_hint",
+          "hard_stop_reason",
+          "verdict",
+          "verdict_reason"
+        ],
+        "properties": {
+          "no": { "type": "integer", "minimum": 1, "maximum": 10, "description": "1부터 순서대로" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "trigger": { "type": "string", "maxLength": 200, "description": "시작 계기, 모르면 '미확인'" },
+          "inputs": { "type": "string", "maxLength": 200 },
+          "input_form": { "type": "string", "enum": ["디지털 정형", "디지털 비정형", "종이·구두", "혼합", "미확인"] },
+          "outputs": { "type": "string", "maxLength": 200 },
+          "decision_type": { "type": "string", "enum": ["단순 처리", "규칙 기반 판단", "경험·재량 판단", "책임 있는 의사결정"] },
+          "systems": { "type": "string", "maxLength": 200, "description": "모르면 '미확인'" },
+          "actor": { "type": "string", "maxLength": 100, "description": "현재 담당 역할, 모르면 '미확인'" },
+          "exceptions": { "type": "string", "maxLength": 200, "description": "모르면 '미확인'" },
+          "status": { "type": "string", "enum": ["확인", "추정", "미확인"], "description": "이 단위가 원문에 적혀 있는지" },
+          "evidence": { "type": "string", "maxLength": 300, "description": "status '확인'이면 원문 그대로 인용, 아니면 빈 문자열" },
+          "hard_stop_hint": { "type": "boolean", "description": "Hard-stop 5규칙에 해당한다고 보면 true. 표시일 뿐 확정은 코드" },
+          "hard_stop_reason": { "type": "string", "maxLength": 200, "description": "해당 규칙과 이유, 아니면 빈 문자열" },
+          "verdict": { "type": "string", "enum": ["Agent 수행", "Agent 준비 + 사람 결정", "AI 보조", "사람 수행"], "description": "단위 판정 제안" },
+          "verdict_reason": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "scores": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 80,
+      "description": "단위마다 C1~C8 8개(단위 수 × 8). 빠진 기준은 코드가 미확인 0으로 채운다",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["unit", "code", "score", "status", "rationale", "evidence"],
+        "properties": {
+          "unit": { "type": "integer", "minimum": 1, "maximum": 10, "description": "units[].no" },
+          "code": { "type": "string", "enum": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"] },
+          "score": { "type": "integer", "description": "1~5(5=Agent에 유리), 정보 없음 0. 범위 밖 값은 코드가 교정" },
+          "status": { "type": "string", "enum": ["확인", "추정", "미확인"] },
+          "rationale": { "type": "string", "maxLength": 80, "description": "근거 한 줄(40자 안팎)" },
+          "evidence": { "type": "string", "maxLength": 300, "description": "status '확인'이면 원문 그대로 인용, 아니면 빈 문자열" }
+        }
+      }
+    },
+    "hitl_points": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "사람 확인이 필요한 지점",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["task", "approver", "reason"],
+        "properties": {
+          "task": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "approver": { "type": "string", "maxLength": 100, "description": "역할, 모르면 'TBD'" },
+          "reason": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "risks": { "type": "array", "maxItems": 6, "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+    "preconditions": { "type": "array", "maxItems": 6, "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+    "alternatives": { "type": "array", "maxItems": 5, "description": "Agent 외 개선 대안. 사람 수행·AI 보조 단위가 많으면 반드시", "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+    "expected_benefit": { "type": "string", "maxLength": 400, "description": "근거 없는 수치 금지" },
+    "questions": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "판정 신뢰도를 높일 확인 질문(프롬프트는 최대 5개, 코드가 5개로 자름)",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "reason"],
+        "properties": {
+          "question": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "reason": { "type": "string", "maxLength": 200 }
+        }
+      }
+    }
+  }
+}

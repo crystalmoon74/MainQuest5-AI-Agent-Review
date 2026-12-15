@@ -1,0 +1,124 @@
+{
+  "tool": "supabase/tests/rest/rls_check.mjs",
+  "run_at": "2026-12-14T23:06:58.138Z",
+  "target_host": "znvotlkytwqmigfeqwmi.supabase.co",
+  "mode": "limits",
+  "stage": "limits",
+  "ready": true,
+  "accounts": {
+    "B": {
+      "email": "mq5test-b@example.test",
+      "role": "user",
+      "status": "active"
+    },
+    "active_before": 15
+  },
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "id": "AC15-01",
+      "ac": "AC-15",
+      "desc": "B: 한도 = 사용량+1 인 설정 활성 -> 1회째 202(가짜 키 invalid_key 실패, 1건 소비) -> 2회째 429 user_daily_limit + reset_at·limit·used (#48)",
+      "expected": "202 + failed + 429 {error:user_daily_limit, reset_at, limit, used}",
+      "actual": {
+        "used_before": 10,
+        "usage_with_fake": {
+          "used": 10,
+          "limit": 11,
+          "active": true,
+          "reset_at": "2026-12-16T00:00:00+09:00"
+        },
+        "first": {
+          "status": 202,
+          "run": {
+            "status": "failed",
+            "error_code": "invalid_key"
+          }
+        },
+        "second": {
+          "status": 429,
+          "body": {
+            "error": "user_daily_limit",
+            "reset_at": "2026-12-16T00:00:00+09:00",
+            "limit": 11,
+            "used": 11
+          }
+        },
+        "usage_after": {
+          "used": 11,
+          "limit": 11,
+          "active": true,
+          "reset_at": "2026-12-16T00:00:00+09:00"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "M3B-CLEANUP-ac15",
+      "ac": "setup",
+      "desc": "ac15: 원래 활성 설정 복구 + 가짜 설정 삭제",
+      "expected": "원래 활성 유지 + 삭제 200",
+      "actual": {
+        "restored": true,
+        "delete": "200",
+        "active_is_original": true,
+        "notes": []
+      },
+      "pass": true
+    },
+    {
+      "id": "LOGIN-B",
+      "ac": "setup",
+      "desc": "mq5test-b@example.test 로그인",
+      "expected": "200 + session",
+      "actual": {
+        "status": 200
+      },
+      "pass": true
+    },
+    {
+      "id": "F12-01",
+      "ac": "SEC-F-12",
+      "desc": "B 가 작업 31회 연속 생성 -> 30회 성공, 31번째 거부 (#37)",
+      "expected": "30 x 201 + 31번째 54000 project_rate_limited",
+      "actual": {
+        "created": 30,
+        "fail_at": 31,
+        "fail": {
+          "status": 500,
+          "code": "54000",
+          "message": "project_rate_limited"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "F12-02",
+      "ac": "SEC-F-12",
+      "desc": "상한 도달 뒤 duplicate_project -> 거부 (#37)",
+      "expected": "54000 project_rate_limited",
+      "actual": {
+        "status": 500,
+        "code": "54000",
+        "message": "project_rate_limited"
+      },
+      "pass": true
+    },
+    {
+      "id": "F12-03",
+      "ac": "setup",
+      "desc": "limits 로 만든 작업 30개 소프트 삭제",
+      "expected": "200 + 30행",
+      "actual": {
+        "status": 200,
+        "rows": 30
+      },
+      "pass": true
+    }
+  ]
+}

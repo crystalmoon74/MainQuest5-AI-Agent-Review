@@ -1,0 +1,493 @@
+{
+  "tool": "supabase/tests/rest/rls_check.mjs",
+  "run_at": "2026-12-15T04:54:44.135Z",
+  "target_host": "znvotlkytwqmigfeqwmi.supabase.co",
+  "mode": "admin-users",
+  "stage": "admin-users",
+  "ready": true,
+  "disposable_accounts": [
+    {
+      "email": "mq5test-m4u-59d744fd@example.test",
+      "role": "user",
+      "status": "pending"
+    },
+    {
+      "email": "mq5test-m4u-52f25cd0@example.test",
+      "role": "user",
+      "status": "suspended"
+    }
+  ],
+  "summary": {
+    "total": 21,
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "id": "DEPT-01",
+      "ac": "AC-01",
+      "desc": "anon 으로 활성 부서 목록 조회 (가입 화면 드롭다운)",
+      "expected": "200 + 1건 이상",
+      "actual": {
+        "status": 200,
+        "rows": 8
+      },
+      "pass": true
+    },
+    {
+      "id": "DEPT-02",
+      "ac": "ADM-02",
+      "desc": "anon 은 비활성 부서를 볼 수 없음",
+      "expected": "200 + 0건",
+      "actual": {
+        "status": 200,
+        "rows": 0
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM02-01",
+      "ac": "ADM-02",
+      "desc": "관리자 부서 추가([rls_check M4] 부서 …) -> 201, 감사 department.create {before:null, after:{name, active:true}}",
+      "expected": "201 + 감사 +1",
+      "actual": {
+        "status": 201,
+        "audit": [
+          {
+            "action": "department.create",
+            "actor": "99965cf1-0a86-4b9b-a0f3-676d4930befc",
+            "detail_keys": [
+              "after",
+              "before"
+            ],
+            "via": null
+          }
+        ],
+        "detail_ok": true
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM02-02",
+      "ac": "ADM-02",
+      "desc": "부서 이름 수정 -> 200 1행, 감사 department.update {before:{name}, after:{name}}",
+      "expected": "200 + 감사 +1",
+      "actual": {
+        "status": 200,
+        "rows": 1,
+        "audit": [
+          {
+            "after": {
+              "name": "[rls_check M4] 부서 ec0c798b 수정"
+            },
+            "before": {
+              "name": "[rls_check M4] 부서 ec0c798b"
+            }
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM02-04",
+      "ac": "ADM-02",
+      "desc": "같은 이름 부서 추가 -> 23505(departments_name_key, 409), 101자 -> 23514(departments_name_not_blank, 400) / anon 가입 목록에 새 부서 보임(활성)",
+      "expected": "23505 + 23514 + anon 1건",
+      "actual": {
+        "dup": "409 23505 duplicate key value violates unique constraint \"departments_name_key\"",
+        "long": "400 23514 new row for relation \"departments\" violates check constraint \"departments_name_not_blank\"",
+        "anon": {
+          "status": 200,
+          "rows": 1
+        },
+        "old_name": 26
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-00",
+      "ac": "setup",
+      "desc": "일회용 계정 2개 가입 (mq5test-m4u-*, 무작위 비밀번호는 메모리에만)",
+      "expected": "2xx x2",
+      "actual": {
+        "emails": [
+          "mq5test-m4u-52f25cd0@example.test",
+          "mq5test-m4u-59d744fd@example.test"
+        ],
+        "result": {
+          "U1": "ok",
+          "U2": "ok"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-01",
+      "ac": "AUTH-02",
+      "desc": "가입 직후 U1: profiles status pending·role user, projects 생성 403 42501, 부서 추가 403 42501",
+      "expected": "pending/user + 42501 x2",
+      "actual": {
+        "profile": {
+          "status": "pending",
+          "role": "user"
+        },
+        "project": {
+          "status": 403,
+          "code": "42501",
+          "message": "new row violates row-level security policy for table \"projects\""
+        },
+        "dept": {
+          "status": 403,
+          "code": "42501",
+          "message": "new row violates row-level security policy for table \"departments\""
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-02",
+      "ac": "ADM-01",
+      "desc": "관리자 U1 승인(pending -> active) -> profile.update {status} via rpc",
+      "expected": "200 + profile.update +1 {\"status\":\"pending\"} -> {\"status\":\"active\"}",
+      "actual": {
+        "status": 200,
+        "result": {
+          "role": "user",
+          "status": "active"
+        },
+        "audit": [
+          {
+            "action": "profile.update",
+            "actor": "99965cf1-0a86-4b9b-a0f3-676d4930befc",
+            "detail_keys": [
+              "after",
+              "before",
+              "via"
+            ],
+            "via": "rpc"
+          }
+        ],
+        "before": {
+          "status": "pending"
+        },
+        "after": {
+          "status": "active"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-03",
+      "ac": "ADM-01",
+      "desc": "승인된 U1 재로그인 -> 작업 생성 201",
+      "expected": "로그인 200 + 201",
+      "actual": {
+        "login": {
+          "status": 200
+        },
+        "create": 201
+      },
+      "pass": true
+    },
+    {
+      "id": "F10-01",
+      "ac": "SEC-F-10",
+      "desc": "U1 본인 이름·부서 변경(PATCH profiles) -> 200 1행, 감사 profile.self_update 1건 actor=U1, before/after {name, department_id}, via self",
+      "expected": "200 + 감사 +1",
+      "actual": {
+        "status": 200,
+        "rows": 1,
+        "audit": [
+          {
+            "action": "profile.self_update",
+            "actor": "b190b5a9-0a13-4e6e-8cbc-0a1bb8e90627",
+            "detail_keys": [
+              "after",
+              "before",
+              "via"
+            ],
+            "via": "self"
+          }
+        ],
+        "after": {
+          "name": "[rls_check M4] 승인 대상 1 (이름 변경)",
+          "department_id": "bad26ea4-7a2c-441f-96c9-876c86b30a22"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-04",
+      "ac": "ADM-01",
+      "desc": "관리자 U1 정지(active -> suspended)",
+      "expected": "200 + profile.update +1 {\"status\":\"active\"} -> {\"status\":\"suspended\"}",
+      "actual": {
+        "status": 200,
+        "result": {
+          "role": "user",
+          "status": "suspended"
+        },
+        "audit": [
+          {
+            "action": "profile.update",
+            "actor": "99965cf1-0a86-4b9b-a0f3-676d4930befc",
+            "detail_keys": [
+              "after",
+              "before",
+              "via"
+            ],
+            "via": "rpc"
+          }
+        ],
+        "before": {
+          "status": "active"
+        },
+        "after": {
+          "status": "suspended"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-04b",
+      "ac": "AUTH-02",
+      "desc": "정지된 U1: 로그인은 되지만(GoTrue) projects 조회 [] · 생성 403 42501 (서버 강제)",
+      "expected": "로그인 200 + [] + 42501",
+      "actual": {
+        "login": {
+          "status": 200
+        },
+        "select": {
+          "status": 200,
+          "rows": 0
+        },
+        "create": {
+          "status": 403,
+          "code": "42501",
+          "message": "new row violates row-level security policy for table \"projects\""
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-05",
+      "ac": "ADM-01",
+      "desc": "관리자 U1 재활성(suspended -> active)",
+      "expected": "200 + profile.update +1 {\"status\":\"suspended\"} -> {\"status\":\"active\"}",
+      "actual": {
+        "status": 200,
+        "result": {
+          "role": "user",
+          "status": "active"
+        },
+        "audit": [
+          {
+            "action": "profile.update",
+            "actor": "99965cf1-0a86-4b9b-a0f3-676d4930befc",
+            "detail_keys": [
+              "after",
+              "before",
+              "via"
+            ],
+            "via": "rpc"
+          }
+        ],
+        "before": {
+          "status": "suspended"
+        },
+        "after": {
+          "status": "active"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-05b",
+      "ac": "ADM-01",
+      "desc": "재활성 U1: 본인 작업 다시 조회 1건",
+      "expected": "200 + 1건",
+      "actual": {
+        "status": 200,
+        "rows": 1
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-06",
+      "ac": "ADM-01",
+      "desc": "관리자 U1 승격(user -> admin)",
+      "expected": "200 + profile.update +1 {\"role\":\"user\"} -> {\"role\":\"admin\"}",
+      "actual": {
+        "status": 200,
+        "result": {
+          "role": "admin",
+          "status": "active"
+        },
+        "audit": [
+          {
+            "action": "profile.update",
+            "actor": "99965cf1-0a86-4b9b-a0f3-676d4930befc",
+            "detail_keys": [
+              "after",
+              "before",
+              "via"
+            ],
+            "via": "rpc"
+          }
+        ],
+        "before": {
+          "role": "user"
+        },
+        "after": {
+          "role": "admin"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-07",
+      "ac": "ADM-01",
+      "desc": "관리자 U1 즉시 강등(admin -> user)",
+      "expected": "200 + profile.update +1 {\"role\":\"admin\"} -> {\"role\":\"user\"}",
+      "actual": {
+        "status": 200,
+        "result": {
+          "role": "user",
+          "status": "active"
+        },
+        "audit": [
+          {
+            "action": "profile.update",
+            "actor": "99965cf1-0a86-4b9b-a0f3-676d4930befc",
+            "detail_keys": [
+              "after",
+              "before",
+              "via"
+            ],
+            "via": "rpc"
+          }
+        ],
+        "before": {
+          "role": "admin"
+        },
+        "after": {
+          "role": "user"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-07b",
+      "ac": "AUTH-04",
+      "desc": "승격 동안 U1 관리자 RPC 200, 강등 직후 42501 forbidden (역할은 요청마다 서버 판정)",
+      "expected": "200 -> 42501",
+      "actual": {
+        "promoted": 200,
+        "demoted": "403 42501 forbidden"
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-08",
+      "ac": "ADM-01",
+      "desc": "관리자 U1 정지(마무리)",
+      "expected": "200 + profile.update +1 {\"status\":\"active\"} -> {\"status\":\"suspended\"}",
+      "actual": {
+        "status": 200,
+        "result": {
+          "role": "user",
+          "status": "suspended"
+        },
+        "audit": [
+          {
+            "action": "profile.update",
+            "actor": "99965cf1-0a86-4b9b-a0f3-676d4930befc",
+            "detail_keys": [
+              "after",
+              "before",
+              "via"
+            ],
+            "via": "rpc"
+          }
+        ],
+        "before": {
+          "status": "active"
+        },
+        "after": {
+          "status": "suspended"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-09",
+      "ac": "ADM-01",
+      "desc": "U2 '[M4 QA] 승인 대상' pending 유지 (--keep-pending, QA 화면 승인용)",
+      "expected": "pending",
+      "actual": {
+        "email": "mq5test-m4u-59d744fd@example.test"
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM02-03",
+      "ac": "ADM-02",
+      "desc": "부서 비활성 -> 감사 department.update {active:true -> false}, anon 가입 목록에서 빠짐·관리자에게는 비활성으로 보임, 그 부서로 가입 거부(invalid_signup: department, GoTrue 500 으로 감쌈)·계정 없음",
+      "expected": "200 + 감사 +1 + anon [] + 가입 실패 + 로그인 400",
+      "actual": {
+        "status": 200,
+        "audit": [
+          {
+            "after": {
+              "active": false
+            },
+            "before": {
+              "active": true
+            }
+          }
+        ],
+        "anon": {
+          "status": 200,
+          "rows": 0
+        },
+        "admin_sees_inactive": true,
+        "signup": {
+          "status": 500,
+          "code": "unexpected_failure",
+          "message": "Database error saving new user"
+        },
+        "login": {
+          "status": 400,
+          "code": "invalid_credentials",
+          "message": "Invalid login credentials"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "ADM01-CLEANUP",
+      "ac": "setup",
+      "desc": "일회용 계정 최종 상태: admin 0, active 0 (--keep-pending 이면 U2 만 pending)",
+      "expected": "admin 0 + active 0",
+      "actual": {
+        "accounts": [
+          {
+            "email": "mq5test-m4u-59d744fd@example.test",
+            "role": "user",
+            "status": "pending"
+          },
+          {
+            "email": "mq5test-m4u-52f25cd0@example.test",
+            "role": "user",
+            "status": "suspended"
+          }
+        ],
+        "admins_left": 0,
+        "active_left": 0,
+        "notes": []
+      },
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "case": "no_dept",
+    "status": 500,
+    "error_code": "unexpected_failure",
+    "msg": "Database error saving new user",
+    "has_session": false
+  },
+  {
+    "case": "no_consent",
+    "status": 500,
+    "error_code": "unexpected_failure",
+    "msg": "Database error saving new user",
+    "has_session": false
+  },
+  {
+    "case": "fake_dept",
+    "status": 500,
+    "error_code": "unexpected_failure",
+    "msg": "Database error saving new user",
+    "has_session": false
+  },
+  {
+    "case": "empty_meta",
+    "status": 500,
+    "error_code": "unexpected_failure",
+    "msg": "Database error saving new user",
+    "has_session": false
+  },
+  {
+    "profiles_anon_status": 401
+  }
+]

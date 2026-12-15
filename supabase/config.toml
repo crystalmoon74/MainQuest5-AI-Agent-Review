@@ -1,0 +1,48 @@
+# Supabase CLI 설정 (로컬 스택용).
+# 주의: 이 파일의 [auth] 값은 클라우드 프로젝트에 자동 반영되지 않는다.
+#       클라우드는 대시보드 Authentication 설정에서 같은 값으로 직접 맞춘다
+#       (Confirm email 끔, Site URL, Redirect URLs).
+# 비밀값(키·비밀번호)은 이 파일에 넣지 않는다.
+
+project_id = "mainquest5"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+# 로컬 전용 seed (테스트 계정 포함). 클라우드에는 supabase/seed/departments.sql 만 적용한다.
+sql_paths = ["./seed/local_seed_enable.sql", "./seed.sql"]
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**"]
+jwt_expiry = 3600
+enable_signup = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+# 개발 중에는 이메일 확인을 끈다 (작업표 C4). 운영 여부는 M6에서 결정.
+enable_confirmations = false
+double_confirm_changes = true
+
+# M3a-T3 Edge Function (배포: supabase/functions/README.md)
+# 게이트웨이 JWT 검증을 켠다(작업표 C11). 함수 안에서도 auth.getUser + profiles 로 관리자를 다시 확인한다.
+# 새 API 키 체계에서 게이트웨이가 정상 토큰을 거부하면 false 로 바꾸고 T9 에 기록한다(함수 자체 검증은 남음).
+[functions.llm-proxy]
+verify_jwt = true
+
+# M3b-T8 Edge Function agent-run (계약 #48). 함수 안에서도 auth.getUser + profiles.status 로 다시 확인한다.
+# 루프는 202 응답 뒤 EdgeRuntime.waitUntil 로 돈다(단계 120초, 무료 벽시계 150초 안).
+[functions.agent-run]
+verify_jwt = true

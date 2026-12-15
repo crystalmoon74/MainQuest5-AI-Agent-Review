@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "extract_document.output.json",
+  "title": "extract_document 출력",
+  "description": "PRD §6.2 {text, char_count, type_tag} + doc_id·file_name. text는 마스킹 전 원문이다: runs.state·run_logs에 넣지 않고 메모리에만 두었다가 mask_pii로 넘긴다(observe 로그에는 char_count·type_tag만).",
+  "x-gemini": {
+    "response_schema": "n/a",
+    "note": "LLM 출력이 아니다(서버 함수 입출력). 변환 필요 없음"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "doc_id",
+    "file_name",
+    "type_tag",
+    "text",
+    "char_count"
+  ],
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "file_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "type_tag": {
+      "type": "string",
+      "enum": [
+        "sop",
+        "policy",
+        "manual",
+        "other"
+      ],
+      "description": "문서 유형 태그(documents.type_tag): SOP / 정책·규정 / 매뉴얼 / 기타"
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 100000
+    },
+    "char_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    }
+  }
+}

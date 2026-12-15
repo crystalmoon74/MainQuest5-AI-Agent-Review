@@ -1,0 +1,27 @@
+{
+ "btns": [
+  "다시 판정",
+  "그대로 승인 ②",
+  "등급·점수 조정"
+ ],
+ "dialog": "판정 결과를 승인할까요? (승인 ②)\n\n등급: A. Agent 수행 가능\n\n승인하면 STEP 4 PRD 생성이 열립니다.\n\n취소\n승인",
+ "approve_req_body": [
+  "",
+  "{\"p_artifact_id\":\"0d0cdfb6-12d3-41c9-873b-4f60caf3daf6\",\"p_grade\":null,\"p_score_changes\":null,\"p_reason\":null}"
+ ],
+ "after": [
+  "승인 ②를 완료했습니다. STEP 4 PRD 생성이 열렸습니다.",
+  "승인된 분석을 바탕으로 업무 단위별 C1~C8 점수와 Hard-stop 규칙을 보고 등급(A/B/C/D/보류)을 정합니다. 결과를 확인하고 승인 ②를 하면 PRD 생성(A·B·C) 또는 종료(D·보류)로 이어집니다.",
+  "승인",
+  "사람 승인 지점(HITL)",
+  "주간 실적표 작성 및 대시보드 갱신 — 승인: 영업지원팀 담당자 (신규 상품 코드 처리 결과 확인 및 대시보드 최종 게시 전 합계 검증)",
+  "사람 확인 (승인 ②)"
+ ],
+ "sidebar": [
+  "✓ STEP 1 업무 입력 , 완료 | aria-disabled=null | cur=null",
+  "✓ STEP 2 업무 분석 , 완료 | aria-disabled=null | cur=null",
+  "✓ STEP 3 적합성 판정 , 완료 | aria-disabled=null | cur=step",
+  "● STEP 4 PRD 생성 , 진행 중 | aria-disabled=null | cur=null",
+  "🔒 STEP 5 결과·내보내기 , 잠김 — 승인 ③ (STEP 4 PRD 확정) 후 열립니다. | aria-disabled=true | cur=null"
+ ]
+}
