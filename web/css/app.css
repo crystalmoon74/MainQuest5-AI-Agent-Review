@@ -3230,7 +3230,7 @@ body {
 }
 
 .topbar a:not(.btn):not(.brand) {
-  color: #f2b49c;
+  color: #d6ebff;
 }
 
 .topbar .btn {
@@ -3260,21 +3260,21 @@ body {
 .admin-nav [aria-current="page"] {
   background: var(--surface);
   border-color: var(--panel-border);
-  box-shadow: inset 3px 0 0 var(--accent);
+  box-shadow: inset 3px 0 0 var(--title-bar);
 }
 
 /* 제목 강조: 화면 제목은 왼쪽 강조 막대, 섹션 제목은 형광펜 밑줄 */
 .card__title {
   padding-left: calc(var(--space) * 1.5);
-  border-left: 5px solid var(--accent);
-  color: var(--accent-strong);
+  border-left: 5px solid var(--title-bar);
+  color: var(--title-color);
 }
 
 .section-title,
 .log-panel__title {
   display: inline-block;
   padding: 0 2px;
-  background: linear-gradient(transparent 58%, #f4c9b6 58%);
+  background: linear-gradient(transparent 58%, var(--title-mark) 58%);
 }
 
 /* 목록 카드: 작업 영역 카드(흰색)와 구분되는 옅은 베이지, 행은 마우스를 올리면 흰색 */

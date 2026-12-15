@@ -22,11 +22,14 @@
   --shadow: 0 1px 2px rgba(31, 30, 28, 0.04), 0 4px 16px rgba(31, 30, 28, 0.06);
   --focus-ring: 0 0 0 3px var(--accent-weak);
   /* 영역 구분(2026-12-15): 상단 막대 · 목록(사이드바·로그 패널) · 작업 영역 */
-  --chrome-bg: #2b2824;
-  --chrome-text: #f3efe9;
-  --chrome-muted: #c9c1b6;
-  --chrome-border: rgba(255, 255, 255, 0.18);
-  --panel-bg: #efe8dd;
-  --panel-border: #e0d6c6;
-  --canvas-bg: #f6f3ee;
+  --chrome-bg: #3a78b5;
+  --chrome-text: #ffffff;
+  --chrome-muted: #e3eef8;
+  --chrome-border: rgba(255, 255, 255, 0.45);
+  --panel-bg: #e6f3ed;
+  --panel-border: #cbe4d7;
+  --canvas-bg: #f3f7fa;
+  --title-color: #1f5f94;
+  --title-bar: #3a78b5;
+  --title-mark: #bfe5d1;
 }
