@@ -3200,3 +3200,94 @@ summary.mask-preview__h {
     margin-left: 0;
   }
 }
+
+
+/* ---------- 영역 구분 · 제목 강조 (2026-12-15 사용자 요청) ----------
+   상단 막대(어두운 색) · 목록 영역(사이드바·관리자 메뉴·실행 로그, 베이지) · 작업 영역(밝은 바탕 + 흰 카드) */
+body {
+  background: var(--canvas-bg);
+}
+
+.topbar {
+  background: var(--chrome-bg);
+  border-bottom-color: var(--chrome-bg);
+  color: var(--chrome-text);
+}
+
+.topbar .brand--link,
+.topbar .ws-title__name,
+.topbar__left {
+  color: var(--chrome-text);
+}
+
+.topbar .brand--link:hover {
+  color: #ffffff;
+}
+
+.topbar__user,
+.topbar .ws-title__sep {
+  color: var(--chrome-muted);
+}
+
+.topbar a:not(.btn):not(.brand) {
+  color: #f2b49c;
+}
+
+.topbar .btn {
+  background: transparent;
+  color: var(--chrome-text);
+  border-color: var(--chrome-border);
+}
+
+.topbar .btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.ws__side,
+.admin__side,
+.log-panel {
+  background: var(--panel-bg);
+  border-color: var(--panel-border);
+}
+
+.step-nav__link:hover,
+.admin-nav a:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.step-nav__link[aria-current="step"],
+.admin-nav [aria-current="page"] {
+  background: var(--surface);
+  border-color: var(--panel-border);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* 제목 강조: 화면 제목은 왼쪽 강조 막대, 섹션 제목은 형광펜 밑줄 */
+.card__title {
+  padding-left: calc(var(--space) * 1.5);
+  border-left: 5px solid var(--accent);
+  color: var(--accent-strong);
+}
+
+.section-title,
+.log-panel__title {
+  display: inline-block;
+  padding: 0 2px;
+  background: linear-gradient(transparent 58%, #f4c9b6 58%);
+}
+
+/* 목록 카드: 작업 영역 카드(흰색)와 구분되는 옅은 베이지, 행은 마우스를 올리면 흰색 */
+.card--list {
+  background: var(--panel-bg);
+  border-color: var(--panel-border);
+}
+
+.card--list .project-row:hover {
+  background: var(--surface);
+}
+
+.admin-table thead th {
+  background: var(--panel-bg);
+  color: var(--text);
+}
