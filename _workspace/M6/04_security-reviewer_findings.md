@@ -121,3 +121,8 @@
 9. **테스트 데이터·계정**: `cleanup_test_data.sql`(M3b-2·M4 QA 행 포함) 실행, 테스트 관리자 정지 유지 확인, 운영 전환 시 테스트 계정 4개+일회용 `mq5test-m4u-` 정지 또는 삭제, 실제 관리자는 `.env` TEST_PASSWORD와 다른 비밀번호 — 사용자
 10. **SEC-F-28**: 탈퇴 삭제 절차 README·SQL — backend-dev, doc-writer
 11. **HTTPS**: Pages 설정 "Enforce HTTPS" 켜기 — 사용자
+
+## 오케스트레이터 배포 전 조치 기록 (2026-12-15)
+- SEC-F-27: `bootstrap_admin.sql` 13행 실제 관리자 이메일 → `admin@example.com` 자리표시자. 그 이메일로 저장소 전체 재검색 0건. 화면 캡처(`_workspace/**/qa/**/*.png`, `docs/design/*.png`)는 .gitignore로 공개 저장소에서 제외(육안 미검증 PNG 포함).
+- 공개 대상 364파일(git add, .gitignore 적용) 재스캔: TEST_PASSWORD 값 0, anon 키 값 0, `AIza…`(30+)·`sb_secret_…`·`sk-…`·JWT 0, 실제 사용자 이메일 0. `.env`·`config.local.js`·PNG 제외 확인.
+- CSP F-04: Pages 워크플로가 배포 때 `connect-src`를 프로젝트 호스트로 좁힘(`.github/workflows/pages.yml`). config 공개값은 저장소 Variables에서 배포 때만 주입.
