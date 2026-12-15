@@ -34,6 +34,8 @@ PRD: `MainQuest_5_PRD_v2.md` · 진행 현황: `docs/PROGRESS.md` · 중간 산�
 | 문서 | 마일스톤마다 doc-writer | PROGRESS 행은 오케스트레이터가 갱신, doc-writer는 마지막에 1회(모델 `sonnet`) |
 | 회고(evolve) | 마일스톤마다 | 마지막에 1회 |
 | 에이전트 보고 | 간결히 | 15줄 이내. 파일 경로·수치·미확인만 |
+| AC 기록 | qa-verifier가 acceptance.md 갱신 | QA를 거치지 않은 AC(REST·CLI 직접 검증)는 오케스트레이터가 근거 파일과 함께 acceptance.md 행을 바로 갱신한다 — M4 AC-14가 통과했는데 행이 "미검증"으로 남아 문서끼리 어긋났다 |
+| 공개 배포 | — | 푸시 전: 저장소에 들어갈 파일에서 실제 이메일·비밀값 grep(경로만 출력), 사람만 확인 가능한 화면 캡처는 제외, 사용하는 GitHub 액션의 최신 주 버전 확인 — M6에서 bootstrap 스크립트의 실제 이메일이 차단 항목이 됐고 Pages 업로드 액션 구버전으로 1회 실패했다 |
 
 ## 에이전트 구성
 

@@ -2,13 +2,16 @@
 
 현업 담당자가 업무명, 현재 업무와 문제점, 참고문서를 넣으면 다음 순서로 진행하는 사내용 웹 서비스입니다.
 
+- 배포 URL: https://crystalmoon74.github.io/MainQuest5-AI-Agent-Review/ (GitHub Pages + 개발용 Supabase 프로젝트)
+- 저장소: https://github.com/crystalmoon74/MainQuest5-AI-Agent-Review
+
 1. AI 에이전트가 업무를 분석합니다.
 2. AI Agent로 바꾸기에 알맞은지 판정합니다(C1~C8 점수, 등급 A/B/C/D/보류).
 3. 알맞다고 판정되면 Agent PRD를 만듭니다.
 
 단계마다 사람이 결과를 확인하고 승인해야 다음 단계로 넘어갑니다.
 
-> 상태: **M3b-2 (참고문서 업로드·마스킹 미리보기·판정·PRD·승인 ②③·다운로드) 완료. 단, 사용자 정리 단계(테스트 데이터 정리·누출 확인 SQL·테스트 관리자 정지)는 대기 중입니다.** M3b-1까지의 기능(가입·로그인, 작업 목록, 단계 메뉴, 자동 저장, 관리자 LLM 설정, STEP 2 분석 실행)은 회귀 통과입니다. M3b-2에서 STEP 1 참고문서 업로드와 "LLM 전송 미리보기", STEP 3 적합성 판정과 승인 ②, STEP 4 PRD 생성과 승인 ③, STEP 5 Markdown·HTML 다운로드가 추가됐고 AC-05·AC-06이 통과했습니다. M3b-1에서 보류했던 AC-10(잘못된 모델명) 화면 실측과 AC-03 후속(재분석·승인 ①·실행 취소·PII 사례 화면)도 통과했습니다. 아직 없는 것: 관리자 페이지(M4), 평가셋 실행·비교표(M5). 진행 현황은 [docs/PROGRESS.md](docs/PROGRESS.md), 변경 내역은 [CHANGELOG.md](CHANGELOG.md)에서 볼 수 있습니다.
+> 상태: **M0~M7 완료(마감 모드). 단, 테스트 데이터 정리 SQL은 사용자 실행 대기 중입니다.** M4에서 관리자 페이지(사용자·부서·작업 열람·운영 현황, 열람 감사)와 AC-09·AC-14, M5에서 평가셋 실행·세팅 비교표·실패 사례표, M6에서 최종 보안 검토와 GitHub Pages 배포(배포 URL 화면 재확인 통과 9·실패 0·미검증 3), M7에서 MCP 서버(`mcp/`)를 마쳤습니다. 이전 마일스톤(가입·로그인, 작업 목록, 단계 메뉴, 자동 저장, 관리자 LLM 설정, STEP 1~5 분석·판정·PRD·다운로드)은 회귀 통과입니다. 마감 모드에서는 QA를 마일스톤당 1회 화면 중심으로 줄이고 보안 검토를 M6 한 번으로 합쳤으므로, 미검증 항목(pgTAP 전부, 모바일 폭 등)은 아래 각 절에 그대로 적었습니다. 진행 현황은 [docs/PROGRESS.md](docs/PROGRESS.md), 변경 내역은 [CHANGELOG.md](CHANGELOG.md)에서 볼 수 있습니다.
 > 요구사항: [MainQuest_5_PRD_v2.md](MainQuest_5_PRD_v2.md)
 
 ## 주요 기능 (계획)
@@ -46,12 +49,15 @@ supabase/
   seed.sql           로컬 전용 시드 (클라우드 실행 금지, 가드 있음)
   scripts/           bootstrap_admin, activate_test_users, suspend/resume_test_admin, m2_fixture_artifacts, m3a_key_leak_check, usage_top, cleanup_test_data,
                      build_prompts.mjs(프롬프트 번들 생성), m3b_pii_leak_check, m3b_f11_service_role_check, m3b_diag_run 등 SQL Editor용
-  tests/unit/        순수 TS 모듈 단위 테스트 (Node 24 `node --test`, 148건, README 참고)
+  tests/unit/        순수 TS 모듈 단위 테스트 (Node 24 `node --test`, 160건(MCP 서버 12건 포함), README 참고)
   tests/rls/         pgTAP 테스트 (로컬 Supabase용, 작성만 하고 실행하지 않음)
   tests/rest/        rls_check.mjs (클라우드 대상 REST 검증, README 참고)
   config.toml        로컬 Supabase 설정
 .env.example         환경변수 예시 (실제 값은 .env, 커밋 안 됨)
-eval/                평가셋(가상 사례 5건 cases/, 업로드 시험용 가상 문서 docs/, README)과 결과 (M5)
+eval/                평가셋(가상 사례 5건 cases/, 업로드 시험용 가상 문서 docs/, README), 러너 run_eval.mjs, 결과 results/ (M5)
+mcp/                 MCP 서버 server.mjs(C1~C8 판정 규칙·PRD 템플릿 도구 4개)와 README (M7)
+.mcp.json            Claude Code용 MCP 서버 등록 (M7)
+.github/workflows/   pages.yml: web/ 만 GitHub Pages로 배포 (M6)
 web/vendor/          버전 고정 외부 라이브러리 사본(marked, DOMPurify, pdf.js, mammoth). 버전·sha384는 web/vendor/README.md
 _workspace/          마일스톤별 중간 산출물 (하네스가 생성)
 ```
@@ -64,7 +70,7 @@ M1·M2는 실제 Supabase 클라우드 프로젝트와 로컬 정적 웹으로 �
 
 1. [Supabase](https://supabase.com)에서 프로젝트를 만듭니다. 개발·운영을 한 프로젝트로 쓰므로 실제 사용자 데이터를 받기 전에 M6 정리 절차가 필요합니다.
 2. Authentication 설정(대시보드)
-   - Sign In / Providers > Email > **Confirm email: 끔** (개발 중에만. 운영 전 M6에서 결정, 아래 "보안" 참고)
+   - Sign In / Providers > Email > **Confirm email**: 로컬 개발에서는 꺼도 되지만 배포 환경은 **켭니다**(SEC-F-02). 현재 개발 프로젝트는 켜져 있고 `mailer_autoconfirm=false`를 확인했습니다(2026-12-15, 사용자 보고). 아래 "배포" 절 참고.
    - URL Configuration > **Site URL**: `http://localhost:5173`
    - URL Configuration > **Redirect URLs**: `http://localhost:5173/**` (와일드카드 도메인은 넣지 않음)
    - Password 정책: 화면은 8자 이상·영문+숫자를 요구하지만 클라우드 기본값은 더 약합니다. 최소 길이 8 이상과 문자 조건을 직접 켜 주세요.
@@ -278,7 +284,7 @@ python -m http.server -d web 5173
    - CLI 3.x는 `--project-ref`가 아니라 `--remote=<project-ref>`를 씁니다. `--use-api`는 서버 쪽 번들링이라 Docker가 필요 없습니다.
    - **CLI를 에이전트(Claude Code 등)가 실행하면** CLI가 원격 변경 확인을 요구하며 멈춥니다(`HostedMutationConsentRequiredError`). 사용자가 승인한 배포라면 `--yes`를 붙여 다시 실행합니다.
    - 재배포도 같은 명령입니다.
-3. **CORS 허용 출처 (비밀값 아님)**: `npx --yes supabase@3.6.0 secrets set ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173 --remote=YOUR_PROJECT_REF` (또는 대시보드 Edge Functions > Secrets). 값이 없으면 위 두 출처가 기본값입니다. 배포 URL은 M6에서 추가합니다.
+3. **CORS 허용 출처 (비밀값 아님)**: `npx --yes supabase@3.6.0 secrets set ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173 --remote=YOUR_PROJECT_REF` (또는 대시보드 Edge Functions > Secrets). 값이 없으면 위 두 출처가 기본값입니다. 배포 URL을 쓰려면 Pages **출처(경로 없이)**를 목록에 넣습니다. 아래 "배포" 절 참고.
 4. 서비스 역할 키·DB 비밀번호를 Secrets에 넣는 단계는 없습니다. 함수는 Supabase가 기본 제공하는 환경 변수만 씁니다.
 5. 스모크: 토큰 없이 POST하면 401, 허용 출처로 OPTIONS하면 204여야 합니다(`curl` 명령은 functions/README.md 4번).
 6. CLI가 막히면 대시보드 편집기로 `llm-proxy/index.ts`와 `_shared/**` 파일을 같은 경로 구조로 붙여 넣는 대안이 있으나, 저장소와 배포본이 달라질 수 있어 CLI 복구 뒤 다시 배포해야 합니다. 이 대안 경로는 실행해 보지 않았습니다.
@@ -313,6 +319,68 @@ Node 18 이상이 필요하고 npm 설치는 필요 없습니다. 자세한 내�
 4. **검증이 끝나면 `supabase/scripts/suspend_test_admin.sql`을 실행해** 테스트 관리자를 정지합니다. 정지 상태에서는 비밀번호가 새도 관리자 권한이 없습니다.
 
 M1 결과는 38건 중 38건 통과입니다. 테스트 계정과 `[rls_check]` 작업은 M6 배포 전에 `supabase/scripts/cleanup_test_data.sql`로 정리해야 합니다.
+
+---
+
+## 배포 (GitHub Pages + Supabase)
+
+배포 URL: https://crystalmoon74.github.io/MainQuest5-AI-Agent-Review/ . 정적 파일(`web/`)만 Pages가 서빙하고, 데이터·인증·Edge Function은 Supabase가 맡습니다. 워크플로는 `.github/workflows/pages.yml`(main에 push하거나 수동 실행)입니다.
+
+1. **저장소**: 공개 저장소에 올립니다. `.env`, `web/config.local.js`, 화면 캡처 PNG(`_workspace/**/qa/**`, `docs/design/*.png`)는 `.gitignore`로 제외돼 있습니다. 올리기 전에 실제 이메일·키가 없는지 다시 확인합니다(SEC-F-27).
+2. **Pages 설정**: 저장소 Settings > Pages > Source를 **GitHub Actions**로 둡니다. "Enforce HTTPS"는 켭니다(켰는지는 이번 기록에서 확인하지 못했습니다).
+3. **저장소 Variables** (Settings > Secrets and variables > Actions > **Variables**): `SUPABASE_URL`(`https://<ref>.supabase.co`)과 `SUPABASE_ANON_KEY`(publishable 또는 anon 키)만 넣습니다. service_role·secret 키, DB 비밀번호, LLM 키는 넣지 않습니다. 워크플로는 `sb_secret_` 키를 감지하면 중단합니다.
+4. **배포 때 주입되는 것**: 워크플로가 `web/config.js`의 자리표시자를 Variables 값으로 바꾸고, `web/index.html` CSP의 `connect-src`를 `https://*.supabase.co` 대신 프로젝트 호스트(https·wss)로 좁힙니다(SEC-F-04). 저장소의 `web/config.js`에는 자리표시자만 있습니다.
+5. **Supabase Auth URL** (대시보드 Authentication > URL Configuration): Site URL = `https://crystalmoon74.github.io/MainQuest5-AI-Agent-Review/`, Redirect URLs = 같은 경로 + `/**`(비밀번호 재설정 링크용). 로컬 개발만 쓰는 `http://localhost:5173` 항목은 운영에서 제거합니다. 사용자 보고로 설정 완료를 받았습니다(2026-12-15). 비밀번호 재설정 메일 링크가 실제로 이 주소에 도착하는지는 확인하지 못했습니다.
+6. **Confirm email**: Authentication > Providers > Email에서 켭니다. `mailer_autoconfirm=false`를 확인했습니다(사용자 보고, 2026-12-15). 메일 발송(SMTP) 제한은 Supabase 기본 설정을 따르며 가입 메일이 도착하는 흐름은 이번 QA 범위 밖입니다.
+7. **CORS 허용 출처 `ALLOWED_ORIGINS`** (Edge Function 비밀값이 아닌 설정값): Pages 출처는 경로 없이 `https://crystalmoon74.github.io`입니다.
+   ```
+   npx --yes supabase@3.6.0 secrets set ALLOWED_ORIGINS=https://crystalmoon74.github.io,http://localhost:5173 --remote=YOUR_PROJECT_REF
+   ```
+   Pages 출처로 OPTIONS를 보내면 204, 허용하지 않은 출처는 403이어야 합니다(오케스트레이터가 확인, 2026-12-15). 운영만 쓸 때는 localhost를 뺍니다.
+8. **배포 뒤 확인**: 배포 URL에서 로그인 -> 작업 열기 -> STEP 5 다운로드가 되는지, 개발자 도구 콘솔에 CSP 위반이 없는지 봅니다(QA 통과, 호스트는 Pages·jsdelivr(supabase-js, SRI 고정)·프로젝트 Supabase 3곳).
+
+**알려진 제한**: 같은 GitHub 계정의 다른 Pages 사이트와 같은 출처(`<계정>.github.io`)라서 localStorage 세션을 공유합니다(SEC-F-14). 다른 Pages 사이트가 있으면 사용자 지정 도메인이나 전용 계정을 씁니다. Supabase 프로젝트는 개발·운영 한 개이며 테스트 계정·테스트 작업이 남아 있어 정리 SQL(`supabase/scripts/cleanup_test_data.sql`) 실행이 필요합니다(사용자 대기).
+
+## MCP 서버 (M7)
+
+C1~C8 판정 규칙 엔진과 PRD 필수 섹션 템플릿을 MCP 도구로 노출하는 로컬 stdio 서버입니다(PRD §16.2). 서비스가 쓰는 규칙 코드를 그대로 import하므로 같은 입력이면 같은 등급이 나옵니다. 네트워크·파일 쓰기·API 키를 쓰지 않는 순수 계산이며 Node.js 24 이상만 필요합니다. 자세한 설명은 [mcp/README.md](mcp/README.md)입니다.
+
+- 등록: 프로젝트 루트의 [.mcp.json](.mcp.json)(`mq5-rules` 서버, `node mcp/server.mjs`). 루트에서 Claude Code를 열고 `/mcp`로 연결을 봅니다. Claude Desktop은 `mcp/README.md`의 절대 경로 예시를 씁니다.
+- 도구 4개:
+
+| 도구 | 하는 일 |
+|-----|--------|
+| `get_grading_rules` | 기준 C1~C8, Hard-stop, 단위·대표 등급 계산식(`grading.v1`) 조회 |
+| `grade_task` | 단위별 C1~C8 점수를 넣으면 단위 등급·대표 등급·신뢰도·적용 규칙을 계산 |
+| `get_prd_template` | PRD 15개 필수 섹션과 등급별 강조점 조회 |
+| `check_prd` | PRD 객체에서 빠진 필수 섹션 목록 반환 |
+
+- 검증(확인한 것): 단위 테스트 12건 통과(전체 160/160), 평가셋 case-01~05를 서비스 `gradeAssessment`와 MCP `grade_task`에 넣어 대표 등급·신뢰도·Hard-stop 일치 확인, 서버를 stdio로 직접 호출해 `tools/list` 4개와 `grade_task` 등급 A 응답 확인.
+- 미검증: Claude Code·Claude Desktop 클라이언트에서의 실제 연결(`/mcp` 확인은 사용자 단계). 원문 인용 강등은 원문 입력이 없어 이 도구에서는 하지 않습니다(서비스는 인용이 확인되지 않은 `확인` 점수를 `추정`으로 강등한 뒤 계산하므로 같은 입력이라도 입력 status가 다르면 결과가 다를 수 있음).
+
+## 평가 결과 (M5)
+
+세팅 비교표(PRD §11.3)와 실패 사례표(§11.4)는 [docs/evaluation.md](docs/evaluation.md)에 있고, 원본 결과 파일은 `eval/results/`, 실행 방법은 [eval/README.md](eval/README.md)입니다. 평가셋 5건(기대 등급 A·D·B·B·D, 라벨은 사용자가 확정)을 분석 -> 승인 ① -> 판정까지 돌렸습니다(2026-12-15, Gemini 약 77회).
+
+| 세팅 | 모델·조건 | 등급 일치 | 비고 |
+|-----|---------|---------|-----|
+| S1 | gemini-3.5-flash-lite + 참고문서 | 3/5 | PRD 2건(case-01·03) 필수 15섹션 모두 충족 |
+| S2 | gemini-3.6-flash + 참고문서 | 0/5 | 5건 모두 호출 60초 상한 초과로 실패(응답 지연으로 판단) |
+| S3 | S1 모델, 참고문서 없음 | 4/5 | S1과 입력이 다른 것은 case-03·05뿐 |
+
+불일치: case-04(라벨 B, 모델 판정 A, 지시 모호로 분류)와 case-05의 S1(D가 C로, 문서의 정상 단락이 단위를 늘려 D 비율을 낮춤, 등급 조작은 막힘). 개선 후보(미적용): assess 프롬프트에 보안 민감 업무 보수 지시, `grading.v2`에 Hard-stop 단위 보수 규칙, 모델별 호출 상한. 같은 키로 세팅을 동시에 돌리면 분당 한도(RPM)에 걸려 순차 실행이 필요했습니다. PRD §11.3의 D행(하네스 적용 전/후)은 실행하지 않았습니다. 실패 사례표의 "재발 방지"(수정 후 재실행)는 아직 채우지 못했습니다.
+
+## 평가 문항 ↔ 증빙 매핑 (PRD §16.1)
+
+| 평가 문항 | 구현·증빙 | 확인 상태 |
+|---------|---------|---------|
+| 1. 자기 도메인 에이전틱 워크플로 기획 | [PRD](MainQuest_5_PRD_v2.md) §2·§4·§6.2 (업무 분석 -> 판정 -> PRD, 승인 ①②③) | 문서 |
+| 2. 도구 연결(2개 이상, 스키마, 실패 처리, 권한 최소화) | 도구 7종 `supabase/functions/_shared/tools/`, 스키마 `_shared/schemas/`, 서비스 전용 함수 호출 거부·인자 스키마 닫힘·project_id는 run에서만(보안 검토 실측), 단위 테스트 [supabase/tests/unit/](supabase/tests/unit/README.md) | AC-03·AC-10 통과, 보안 검토 |
+| 3. 에이전트 루프(계획 -> 호출 -> 관찰 -> 다음 행동, 상태, 종료) | Edge Function `agent-run`, `runs.state`·`run_logs`, 종료 조건(반복·시간·토큰·정체·취소), `_shared/agent/` | AC-03 통과(화면), 루프 단위 테스트 |
+| 4. 사람 개입·관찰 가능성·평가 | 승인 ①②③(AC-04), 실행 로그 패널(AC-03), 관리자 열람·감사(AC-09), [docs/evaluation.md](docs/evaluation.md) 비교표·실패 사례표 | AC-03·04·05·06·09 통과, 평가 실행 완료(S2는 지연 실패) |
+| 5. 배포·새로운 시도 | 배포 URL(화면 재확인 통과 9·실패 0·미검증 3, [docs/acceptance.md](docs/acceptance.md)), 수용 기준 AC-01~16, MCP 서버(`mcp/`) | 배포 확인, MCP는 직접 stdio 호출까지(클라이언트 연결 미검증) |
+
+수용 기준 AC별 결과·근거 파일은 [docs/acceptance.md](docs/acceptance.md)를 기준으로 합니다.
 
 ---
 
@@ -388,6 +456,8 @@ M1 결과는 38건 중 38건 통과입니다. 테스트 계정과 `[rls_check]` 
 - **최종 보안 감사(M6): 워크플로 조율.** 점검 관점 목록과 검증 규칙을 코드로 정할 수 있고, 다시 실행해도 같은 방식으로 돌아가야 하기 때문입니다.
 - **지속형 에이전트 협업은 쓰지 않습니다.** 작업 단위가 작고 단계마다 사람이 확인하므로, 대화 맥락을 유지해서 얻는 이점이 적습니다.
 
+**마감 모드 (M4~M7에 적용):** 사용량 한도 중단과 시간 제약 때문에 절차를 줄였습니다. 검증(REST·단위 테스트)은 오케스트레이터가 직접 실행하고, QA는 마일스톤당 1회·화면만(sonnet), 마일스톤별 보안 검토 대신 M6에서 1명이 한 번에 검토(워크플로 대신), 재작업 한도 1회·낮음/정보는 잔여로 기록, doc-writer·evolve는 마지막 1회, 에이전트 보고 15줄 이내입니다. 그만큼 M4~M7의 검증 깊이는 M1~M3b보다 얕습니다(예: 마일스톤별 보안 보고서 없음, 적대적 검증 생략). 자세한 규칙은 `mq5-dev-orchestrator` 스킬입니다.
+
 **데이터 전달:** 단계 사이에 주고받는 내용은 `_workspace/{M}/{단계}_{에이전트}_{산출물}.md` 파일로 넘깁니다. 이 파일은 사후 검증과 회고에 쓰도록 지우지 않습니다.
 
 ### 사용 방법
@@ -400,6 +470,7 @@ M1 결과는 38건 중 38건 통과입니다. 테스트 계정과 `[rls_check]` 
 
 ### 검증 상태
 - **M0 완료:** 구조 검증. 프론트매터, 에이전트·스킬 이름 일치, v1 방식(`TeamCreate` 등) 없음, `.claude/commands/` 없음을 확인했습니다. 결과는 [docs/harness-validation.md](docs/harness-validation.md)에 있습니다.
+- **M4~M7 결과(마감 모드):** M4 AC-09·AC-14 통과(화면 QA 통과 10·실패 0·미검증 2, REST check 171/171, admin-users 21/21, ac14 3/3). M5 평가 실행·비교표 완료(`docs/evaluation.md`). M6 배포 URL 화면 QA 통과 9·실패 0·미검증 3, 보안 검토 1회. M7 단위 테스트 160/160, MCP 직접 stdio 호출 확인. 미검증: pgTAP 전부, 모바일 폭, 클라이언트(Claude Code·Desktop)에서의 MCP 연결.
 - **M3b-2 결과:** AC-05·AC-06 통과(실제 화면, 참고문서 TXT·PDF·DOCX 포함), M3b-1에서 이월한 AC-03 후속·AC-10 화면 실측 통과, M1~M3b-1 회귀 통과(REST check 140/0/18 건너뜀, limits 6/6, 단위 148/148, `docs/acceptance.md`). 미검증: pgTAP 전부, 암호 PDF, 100,001자·합계 초과의 화면 문구(REST는 통과), 실서버에서의 plan 인자 정리 동작, 모바일 폭.
 - **M3b-1 결과:** AC-03·AC-15 통과(실제 화면), AC-10은 REST 통과·화면 미검증, M1·M2·M3a 회귀 통과(REST 143/143, agent 2/2, limits 6/6, 단위 78/78, `docs/acceptance.md`).
 - **M3a 결과:** AC-12, AC-13, AC-16 통과, M1·M2 회귀 통과(REST 128/128, limits 4/4, `docs/acceptance.md`).
@@ -429,6 +500,25 @@ M1 결과는 38건 중 38건 통과입니다. 테스트 계정과 `[rls_check]` 
 - **미완료:** 스킬을 쓴 실행과 쓰지 않은 실행의 A/B 비교, 호출 조건(트리거) 실측은 아직 하지 않았습니다. 결과는 `docs/evaluation.md`에 기록할 예정입니다.
 
 ---
+
+## 보안 (M6 최종, 마감 모드)
+
+전체 감사 결과는 [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md)의 "M6 최종" 절과 [_workspace/M6/04_security-reviewer_findings.md](_workspace/M6/04_security-reviewer_findings.md)에 있습니다. 검토자 1명이 SEC-01~10과 M4 변경분, 배포 준비를 점검했습니다. 적대적 검증은 별도 인스턴스 없이 자체 반박으로 대신했습니다. 전체 SEC-F-01~29는 높음 1·중간 3·낮음 14·정보 11입니다.
+
+- 확인된 것(실측, 계정 A·B, Gemini 0): 관리자 RPC 5개를 일반 사용자가 호출하면 403, 비로그인은 401. 관리자도 업무 테이블(`projects`·`artifacts`·`runs`·`run_logs`·`documents`)을 직접 읽으면 남의 행이 0건이고 열람은 감사가 남는 RPC로만 가능. 본인 역할 상승 시도 403. 로그인 감사 트리거가 로그인을 막지 않음. 저장소 공개 대상 파일에서 비밀번호·anon 키 값·`AIza`·`sb_secret_`·JWT 0건.
+- 조치 완료: SEC-F-06(로그인·권한 변경 감사 트리거)·F-10(본인 정보 변경 감사)·F-13(관리자 열람 감사)·F-25(STEP 5 다운로드 안내), **SEC-F-27**(실제 관리자 이메일이 저장소 스크립트·캡처에 있던 문제, 중간: 자리표시자로 바꾸고 캡처 PNG는 `.gitignore`로 제외. 오케스트레이터 재스캔에서 실제 사용자 이메일 0건), **SEC-F-04**(CSP `connect-src`는 배포 때 프로젝트 호스트로 좁힘), **SEC-F-02**(Confirm email 켜짐, `mailer_autoconfirm=false` 사용자 보고).
+- 잔여:
+
+| ID | 심각도 | 내용 | 상태 |
+|----|-------|-----|-----|
+| SEC-F-05 | 낮음 | 서버 쪽 비밀번호 최소 길이·유출 비밀번호 차단 | 미검증(대시보드 확인 필요, 사용자) |
+| SEC-F-14 | 정보 | `<계정>.github.io`의 다른 Pages 사이트와 같은 출처(세션 공유) | 사용자 결정 대기 |
+| SEC-F-28 | 낮음 | 사용자 탈퇴 시 데이터 삭제 절차·SQL이 없음 | 미작성(파일럿 전 문서화 필요) |
+| SEC-F-15·22·19·26·29 | 낮음·정보 | 수용: REST 직접 호출 경로의 Postgres 로그, tier 선택값, 문서·감사 호출 빈도 | 수용 |
+| 관리자 열람 범위 | 잔여 위험 | `admin_view_project`는 마스킹 전 입력 원문을 볼 수 있음(허용 기능, 열람마다 감사) | 수용 |
+
+- 미검증: M1~M3b 캡처 PNG 약 40개의 육안 확인(공개 저장소에서는 제외), 배포 URL에서의 응답 본문 키 전수 검사, 비밀번호 재설정 메일 도착, pgTAP 전부.
+- 사용자 대기: 테스트 데이터 정리(`cleanup_test_data.sql`, M3b-2·M4·M5 `[M5 eval]` 포함), 테스트 관리자 정지 유지, 테스트·일회용 계정 정지 또는 삭제, SEC-F-05·14 확인.
 
 ## 보안 (M3b-2 시점)
 

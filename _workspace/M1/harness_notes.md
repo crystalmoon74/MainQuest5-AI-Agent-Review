@@ -83,3 +83,15 @@
 | 7 워커 화면 검증 | acceptance-testing §1 |
 
 반영하지 않음: 판정 시점에 저장된 리포트 본문이 문구 수정 뒤에도 옛 문구로 남는 것(N1) — 저장본 불변은 의도된 설계. 작업표 상태 열이 갱신되지 않는 것 — docs-sync가 PROGRESS를 기준으로 이미 정함.
+
+## M5~M7 관찰 (마감 모드, 2026-12-15)
+1. 평가 러너가 PostgREST insert에 `Prefer: return=representation`을 빠뜨려 5건×2세팅이 첫 단계에서 실패(project_201). 러너를 만든 뒤 1건 시범 실행 없이 전체를 돌렸다.
+2. 같은 Gemini 키로 세팅 2개를 동시에 돌려 RPM 15 초과(rate_limited 4건). 순차 재실행으로 해결.
+3. 러너 콘솔이 프로젝트 호스트를 출력(ref 노출 규칙 위반) — 오케스트레이터가 가림.
+4. 최종 보안 검토에서 실제 관리자 이메일이 bootstrap 스크립트에 남아 공개 저장소 차단 항목이 됨. 화면 캡처는 육안 검증이 불가해 일괄 제외.
+5. Pages 워크플로가 구버전 upload-pages-artifact(v3)로 1회 실패.
+6. doc-writer가 AC-14 행 불일치(acceptance.md 미갱신) 발견 — QA를 마감 모드로 줄이면서 acceptance.md 갱신 책임이 빠짐.
+
+### 반영 결과 (evolve 5차)
+- prompt-eval·acceptance-testing: 새 실행 러너·REST 헬퍼는 전체 실행 전 1건 시범 실행, 같은 Provider 키 세팅은 순차 실행, 콘솔·결과 파일에 ref·이메일 출력 금지.
+- mq5-dev-orchestrator 마감 모드: QA를 생략한 AC는 오케스트레이터가 근거와 함께 acceptance.md를 직접 갱신. 공개 배포 전 이메일·스크린샷 점검과 Pages 액션 최신 버전 확인을 배포 체크로.

@@ -20,6 +20,7 @@ node --test --test-timeout=15000 supabase/tests/unit/*.test.mjs
 | `assess_loop.test.mjs` | 루프 + 도구 7종(assess) | 문서 불러오기·마스킹 → 판정 → 저장(B: awaiting_approval, D·HOLD: completed + report_md), docs_not_loaded, 문서 읽기 실패 건너뜀·권한 오류 중단, 형식 2회 실패, ```json 울타리, 대체 경로 문구, stage_locked, 문서 30,000자 자르기, case-04 PII 누출 0 |
 | `prd_loop.test.mjs` | 루프 + generate_prd | JSON 모드(응답 스키마 없음), 문서 이름만·조정 사유 제외, 누락 → 보완 1회 → 병합, 남은 누락 표시, 보완 실패 fill_failed, 형식 2회 실패, grade_not_eligible, sections 순서 검사. 처리 시간·프롬프트 크기 측정 출력 |
 | `documents_edge.test.mjs` | `_shared/agent/documents.ts`, `agent-run/index.ts`(정적) | add_document case-04 마스킹·제어문자·필드·코드 포인트 길이·오류 매핑·응답 모양, 본문 상한(4KB·450KB 스트림), mask_preview(재마스킹·합계), mask_preview 에 LLM·소비·저장 경로 없음, 진단 로그 필드 허용 목록. 10만 자 마스킹 시간 측정 출력 |
+| `mcp_server.test.mjs` | `mcp/server.mjs`(하위 프로세스, stdio) + `_shared/rules/grading.ts`·`prd_render.ts` | (M7) initialize → tools/list(4개) → grade_task(A, Hard-stop D·cap, 평가셋 case-01~05 가 서비스 `gradeAssessment` 와 같은 대표 등급·신뢰도·단위 등급·Hard-stop) → get_prd_template → check_prd(누락) → 잘못된 인자 isError → -32601·-32602·-32700 → 서버·import 규칙 모듈의 네트워크·파일 쓰기·하위 프로세스·환경 변수 사용 0 정적 검사, stdout 이 JSON-RPC 만 |
 
 프롬프트·스키마를 바꾸면(PE) `node supabase/scripts/build_prompts.mjs` 로 `index.gen.ts` 를 다시 만들고 커밋한다. `validate.test.mjs` 첫 테스트가 어긋남을 잡는다.
 

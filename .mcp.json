@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mq5-rules": {
+      "command": "node",
+      "args": ["mcp/server.mjs"]
+    }
+  }
+}
