@@ -1,12 +1,12 @@
 /* 디자인 토큰 — frontend-conventions §5 "아티팩트 디자인" (카드형, 넉넉한 여백, 단일 액센트) */
 :root {
-  --bg: #faf9f7;
+  --bg: #f6f8f5;
   --surface: #ffffff;
-  --border: #e7e5e0;
-  --text: #1f1e1c;
-  --muted: #6b6862;
-  --accent: #c96442;
-  --accent-weak: #f6e7e1;
+  --border: #dfe7e1;
+  --text: #1b2620;
+  --muted: #5f6e66;
+  --accent: #2e7d5b;
+  --accent-weak: #e2f1e9;
   --ok: #2f7d4f;
   --warn: #b7791f;
   --err: #b3261e;
@@ -15,21 +15,23 @@
   --font: "Pretendard", system-ui, sans-serif;
 
   /* 파생값 (위 토큰에서만 계산) */
-  --accent-strong: #a9502f;
+  --accent-strong: #1f5f44;
   --ok-weak: #e6f2eb;
   --warn-weak: #fbf1e1;
   --err-weak: #f9e5e3;
-  --shadow: 0 1px 2px rgba(31, 30, 28, 0.04), 0 4px 16px rgba(31, 30, 28, 0.06);
+  --shadow: 0 1px 2px rgba(27, 38, 32, 0.04), 0 4px 16px rgba(27, 38, 32, 0.06);
   --focus-ring: 0 0 0 3px var(--accent-weak);
   /* 영역 구분(2026-12-15): 상단 막대 · 목록(사이드바·로그 패널) · 작업 영역 */
-  --chrome-bg: #3a78b5;
-  --chrome-text: #ffffff;
-  --chrome-muted: #e3eef8;
-  --chrome-border: rgba(255, 255, 255, 0.45);
-  --panel-bg: #e6f3ed;
-  --panel-border: #cbe4d7;
-  --canvas-bg: #f3f7fa;
-  --title-color: #1f5f94;
-  --title-bar: #3a78b5;
-  --title-mark: #bfe5d1;
+  --chrome-bg: #e3f1e9;
+  --chrome-text: #1b3a2d;
+  --chrome-muted: #4b6658;
+  --chrome-border: #bcd9c9;
+  --panel-bg: #eef5f0;
+  --panel-border: #d6e6dc;
+  --canvas-bg: #f7f9f6;
+  --title-color: #1f5f44;
+  --title-bar: #2e7d5b;
+  --title-mark: #cdebdb;
+  --banner-bg: #1f5f44;
+  --banner-text: #f1faf5;
 }
